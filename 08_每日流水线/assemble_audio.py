@@ -33,20 +33,33 @@ def ffprobe_dur(p: Path) -> float:
 
 
 def trim_silence(src: Path, dst: Path):
-    """按振幅阈值裁掉首尾静音（保留 40ms 余量），标准库实现。"""
-    import array
+    """裁掉首尾静音 / TTS 低噪底：按 50ms 窗相对峰值 9% 判定语音起止，前后各留 120ms 余量。"""
+    import array, math
     dst.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(src), "rb") as w:
         sr, ch, sw, n = w.getframerate(), w.getnchannels(), w.getsampwidth(), w.getnframes()
         raw = w.readframes(n)
     a = array.array("h"); a.frombytes(raw)
-    th = int(32768 * (10 ** (-42 / 20)))
-    idx = [i for i, v in enumerate(a) if abs(v) > th]
-    if not idx:
-        start, end = 0, len(a)
+    total = len(a)
+    win = max(1, int(sr * 0.05)) * ch
+    rms = []
+    for k in range(0, total, win):
+        seg = a[k:k + win]
+        if not seg:
+            break
+        rms.append((k, math.sqrt(sum(v * v for v in seg) / len(seg))))
+    peak = max((r for _, r in rms), default=0)
+    if not rms or peak <= 0:
+        start, end = 0, total
     else:
-        pad = int(sr * 0.04)
-        start = max(0, idx[0] - pad); end = min(len(a), idx[-1] + pad)
+        thr = peak * 0.09
+        on = [k for k, r in rms if r > thr]
+        pad = int(sr * 0.12) * ch
+        if on:
+            start = max(0, on[0] - pad)
+            end = min(total, on[-1] + win + pad)
+        else:
+            start, end = 0, total
     with wave.open(str(dst), "wb") as o:
         o.setnchannels(ch); o.setsampwidth(sw); o.setframerate(sr); o.writeframes(a[start:end].tobytes())
 

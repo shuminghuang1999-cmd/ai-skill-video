@@ -64,6 +64,7 @@ python 08_每日流水线/fetch_trends.py
 
 - `02_脚本/script.json`：5 句骨架 `L1 hook → L2 research → L3 teardown → L4 install → L5 cta`（热点选题也按这五段改写）；每句 `tts`（单句 ≤ 约 55 字）+ `beats`（每屏字幕 `|` 换行，每行 ≤ 11 全角字，`hl` 是 `text` 里的原样子串）。场景 A ≥ 5 条 beats、B/C/D ≥ 4 条、L5 ≥ 2 条。
 - `04_画面/content.json`：5 个场景的全部画面文案与数字（字段与字数上限见任务说明 §2.2，超长会顶出卡片）。非技能主题可用可选字段 `hook.kicker`（来源前缀，如 `全网热议 · `）、`hook.trend`（写空串隐藏该行）、`research.label` / `install.head` / `cta.head`。
+- **全片只讲同一支片**：B 是「说一句话 → 锁定画风 → 排分镜表」的接单过程（界面示意），C 是「照这张分镜表实际跑出来的片长什么样、为什么抓人」；两段的主题、画风、分镜 / 字幕 / 可拍框架要互相对得上，不要 B 讲画风 A、C 换成无关示例。
 - `06_封面/cover.json`：`small`（≤5 全角）、`big`（≤5 全角字宽）、`pill`（≤26 字符）、`scene`（本期主题 / 道具 / 避雷，必写，驱动 Codex 换构图）、可选 `base`（Pillow 降级用底图）。
 
 **画面只换色系与动效，结构不动**（见 `04_画面/视觉主题与动效.md`）：
@@ -75,17 +76,19 @@ python 08_每日流水线/fetch_trends.py
 **画中画演示（可选，动画不是静帧）**：本期内容涉及可展示的**实际动态输出**（动画 / 视频 / 网页交互等）时，从官方演示或自己实测的片段截 3~4 秒，用 `make_pip_sprite.py` 做成雪碧图放 `04_画面/pips/`，再在 `content.json` 写 `"pip"`：
 
 ```json
-"pip": {"src": "pips/xxx_sheet.jpg", "cols": 8, "rows": 6, "fps": 12, "label": "实际输出 · 3D 科普风",
-        "scene": "teardown", "beat": 2, "offset": 0.15, "show": 2.75,
-        "x": 566, "y": 1258, "w": 420, "h": 232, "rotate": -1.5}
+"pip": {"src": "pips/xxx_sheet.jpg", "cols": 7, "rows": 5, "fps": 12, "label": "实际输出 · 3D 科普风",
+        "scene": "teardown", "beat": 1, "offset": 0.15, "show": 2.9,
+        "x": 330, "y": 1360, "w": 420, "h": 232, "rotate": -1.2}
 ```
 
 ```bash
 python 08_每日流水线/make_pip_sprite.py --video demo.mp4 --out 04_画面/pips/xxx.jpg \
-  --start 5.2 --duration 4 --fps 12 --cols 8 --rows 6 --w 420 --h 232 --crop 1306:720:54:160
+  --start 4.2 --duration 2.9 --fps 12 --cols 7 --rows 5 --w 420 --h 232 --crop 1306:720:54:160
 ```
 
-没有动态素材就不配 `pip`，不要拿静帧硬当演示。
+- **放在讲「实际输出」的那一句**（场景 C `teardown` 的 `beat: 1`）并播的是 B 里点名那支片；位置 `x=330,y=1360` 落在字幕卡（止于 1318）下方、底部输入条（起于 1635）上方的空白带，只在 beat 1~2 播放，不压 beat 3 才出现的可拍框架卡（1370–1528）。
+- 只截**单一风格、连续无拼接**的片段（不要跨风格切换 / 片头缩放 / 转场）；`cols×rows` 必须等于真实帧数、最后一格不是黑格；起止帧无黑边和 UI 残留。
+- 没有动态素材就不配 `pip`，不要拿静帧硬当演示。
 
 ### 3) 封面交给 Codex
 
