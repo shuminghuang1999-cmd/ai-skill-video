@@ -1,0 +1,35 @@
+# ---- 个人素材（绝不入库）----
+00_声纹档案/*
+!00_声纹档案/README.md
+!00_声纹档案/voice_profile.example.json
+06_封面/素材/portrait_ref*
+06_封面/素材/封面底图_20*.png
+06_封面/素材/*_small.jpg
+06_封面/素材/*_ref*.*
+
+# ---- 当日输入（示例文件已入库，真实输入留本地）----
+02_脚本/script.json
+04_画面/content.json
+04_画面/content.js
+04_画面/timeline.js
+04_画面/_preview_*.jpg
+04_画面/frames/
+06_封面/cover.json
+06_封面/封面_*.png
+06_封面/__pycache__/
+07_发布文案/发布文案.md
+
+# ---- 生成产物 ----
+03_配音/*
+!03_配音/.gitkeep
+05_成片/*
+!05_成片/.gitkeep
+每日调研/*.md
+每日产出/*
+!每日产出/.gitkeep
+
+# ---- 通用 ----
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store

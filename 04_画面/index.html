@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>explainer-video 同款口播 · 1080x1920</title>
+<style>
+@font-face{font-family:"NSSC";src:url("file:///C:/Windows/Fonts/NotoSansSC-VF.ttf") format("truetype");font-weight:100 900;font-style:normal;}
+:root{--accent:#FFE04A;}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased;}
+html,body{margin:0;padding:0;background:#000;overflow:hidden;}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#05060a;
+  font-family:"NSSC","Noto Sans SC","Microsoft YaHei",sans-serif;color:#fff;user-select:none;}
+/* ---------- background ---------- */
+#glowA{position:absolute;left:-260px;top:-220px;width:900px;height:900px;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 34%, transparent) 0%, transparent 66%);
+  filter:blur(10px);opacity:.55;}
+#glowB{position:absolute;right:-320px;top:760px;width:980px;height:980px;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%, rgba(86,120,255,.42) 0%, transparent 66%);filter:blur(12px);opacity:.5;}
+#grid{position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+  background-size:72px 72px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 62% at 50% 38%,#000 20%,transparent 82%);
+  mask-image:radial-gradient(ellipse 80% 62% at 50% 38%,#000 20%,transparent 82%);}
+#vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 45%,rgba(0,0,0,.55) 100%);pointer-events:none;}
+#grain{position:absolute;inset:0;opacity:.05;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");}
+/* ---------- chrome ---------- */
+#topbar{position:absolute;left:58px;right:58px;top:58px;display:flex;justify-content:space-between;align-items:center;z-index:30;}
+.brand{display:flex;align-items:center;gap:14px;font-size:28px;font-weight:700;color:rgba(255,255,255,.82);letter-spacing:.5px;}
+.brand i{width:18px;height:18px;border-radius:6px;background:var(--accent);box-shadow:0 0 22px var(--accent);display:block;}
+#topPill{font-size:26px;font-weight:600;padding:12px 24px;border-radius:999px;background:rgba(255,255,255,.07);
+  border:1.5px solid rgba(255,255,255,.13);color:rgba(255,255,255,.8);backdrop-filter:blur(8px);}
+#handle{position:absolute;left:58px;bottom:58px;font-size:24px;font-weight:600;color:rgba(255,255,255,.42);letter-spacing:.4px;z-index:30;}
+#progTrack{position:absolute;right:58px;bottom:64px;width:360px;height:8px;border-radius:99px;background:rgba(255,255,255,.12);z-index:30;overflow:hidden;}
+#progFill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#ffffff);}
+/* ---------- captions ---------- */
+#captionZone{position:absolute;left:58px;right:58px;top:138px;height:440px;display:flex;flex-direction:column;justify-content:center;z-index:20;}
+#captionText{font-weight:900;line-height:1.17;letter-spacing:.5px;color:#fff;text-shadow:0 10px 46px rgba(0,0,0,.65);white-space:nowrap;}
+#captionText .hl{color:var(--accent);text-shadow:0 0 34px color-mix(in srgb, var(--accent) 45%, transparent);}
+#captionText .hl-underline{position:relative;display:inline-block;}
+#captionText .hl-underline::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:.14em;border-radius:99px;background:var(--accent);opacity:.9;}
+/* ---------- mock stage ---------- */
+#mockWrap{position:absolute;left:50px;right:50px;top:596px;bottom:176px;z-index:15;}
+.mock{position:absolute;inset:0;border-radius:46px;padding:34px 40px;
+  background:linear-gradient(165deg,#171b29 0%,#0c0f18 52%,#090b12 100%);
+  border:1.5px solid rgba(255,255,255,.10);
+  box-shadow:0 54px 140px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(0,0,0,.35);
+  overflow:hidden;opacity:0;will-change:transform,opacity;}
+.mock::before{content:"";position:absolute;left:-10%;right:-10%;top:-40%;height:55%;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%);}
+.mhead{position:relative;display:flex;justify-content:space-between;align-items:center;height:56px;margin-bottom:22px;}
+.mleft{display:flex;align-items:center;gap:16px;}
+.dots{display:flex;gap:10px;}
+.dots i{width:16px;height:16px;border-radius:50%;display:block;background:#ff5f57;}
+.dots i:nth-child(2){background:#febc2e;}
+.dots i:nth-child(3){background:#28c840;}
+.mtitle{font-size:29px;font-weight:700;color:rgba(255,255,255,.86);letter-spacing:.3px;display:flex;align-items:center;gap:12px;}
+.mtag{font-size:23px;font-weight:600;color:rgba(255,255,255,.44);border:1.5px solid rgba(255,255,255,.16);padding:7px 18px;border-radius:999px;}
+.ava{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:25px;color:#06070b;background:linear-gradient(135deg,#8f7dff,#3fd5ff);}
+.gdot{width:14px;height:14px;border-radius:50%;background:#3BF08B;box-shadow:0 0 14px #3BF08B;display:inline-block;}
+
+
+/* ---------- shared dock & channels ---------- */
+.channels{display:flex;align-items:center;gap:10px;margin:-6px 0 18px;height:44px;}
+.channels .cl{font-size:24px;font-weight:700;color:rgba(255,255,255,.42);margin-right:4px;}
+.chipS{font-size:24px;font-weight:700;padding:6px 16px;border-radius:999px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);color:rgba(255,255,255,.84);white-space:nowrap;}
+.dock{position:absolute;left:40px;right:40px;bottom:30px;display:flex;align-items:center;gap:14px;height:78px;padding:0 16px 0 18px;background:#0a0c13;border:1.5px solid rgba(255,255,255,.13);border-radius:24px;}
+.dock .plus{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:30px;color:rgba(255,255,255,.7);flex:none;font-weight:600;}
+.dockText{flex:1;font-size:26px;font-weight:600;color:rgba(255,255,255,.52);white-space:nowrap;overflow:hidden;}
+.dockTag{flex:none;font-size:24px;font-weight:800;color:#06110d;background:var(--accent);padding:8px 16px;border-radius:13px;white-space:nowrap;}
+.dockSend{flex:none;width:46px;height:46px;border-radius:50%;background:var(--accent);color:#0a0b10;font-weight:900;font-size:28px;display:flex;align-items:center;justify-content:center;}
+.followPill{margin-top:34px;font-size:34px;font-weight:800;color:#0a0b10;background:linear-gradient(90deg,#FFD84A,#FF9B5C);padding:18px 44px;border-radius:999px;box-shadow:0 16px 44px rgba(255,170,60,.25);}
+
+/* ---------- scene A ---------- */
+.repo{position:relative;padding:6px 8px 0;}
+.repoTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+#repoTrend{font-size:28px;font-weight:800;color:#0a0b10;background:var(--accent);padding:10px 22px;border-radius:14px;box-shadow:0 0 40px color-mix(in srgb, var(--accent) 35%, transparent);}
+.repoStars{font-size:32px;font-weight:900;color:var(--accent);}
+.repoTitle{font-size:128px;font-weight:900;letter-spacing:-2px;line-height:1.02;margin:2px 0 14px;}
+.repoTitle span{background:linear-gradient(100deg,#8f8cff 0%,#42e6ff 55%,#7dffd2 100%);-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:22px;}
+.repoTag{font-size:42px;font-weight:700;color:rgba(255,255,255,.86);line-height:1.35;margin-bottom:24px;}
+.repoChips{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:28px;}
+.metaChip{font-size:27px;font-weight:700;padding:10px 22px;border-radius:999px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14);color:rgba(255,255,255,.88);}
+.metaChip.y{background:color-mix(in srgb, var(--accent) 20%, transparent);border-color:color-mix(in srgb, var(--accent) 55%, transparent);color:var(--accent);}
+.repoStats{display:flex;gap:18px;}
+.repoStats>div{flex:1;border-radius:24px;padding:24px 24px;background:rgba(255,255,255,.055);border:1.5px solid rgba(255,255,255,.09);}
+.repoStats b{display:block;font-size:52px;font-weight:900;line-height:1.05;color:#fff;}
+.repoStats span{font-size:25px;font-weight:600;color:rgba(255,255,255,.55);}
+.orbit{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;}
+.pchip{position:absolute;font-size:28px;font-weight:800;padding:12px 24px;border-radius:999px;color:#0a0b10;white-space:nowrap;
+  box-shadow:0 14px 34px rgba(0,0,0,.45);will-change:transform,opacity;}
+#suckBanner{position:absolute;left:50%;bottom:38px;transform:translateX(-50%);white-space:nowrap;font-size:31px;font-weight:800;color:#0a0b10;background:linear-gradient(90deg,#3DF2C8,#7CF7B0);padding:14px 34px;border-radius:999px;opacity:0;box-shadow:0 0 50px rgba(61,242,200,.35);}
+
+/* ---------- scene B ---------- */
+.promptRow{position:relative;display:flex;align-items:center;gap:14px;background:#0a0c13;border:2px solid rgba(255,255,255,.14);border-radius:26px;padding:20px 20px 20px 28px;min-height:104px;}
+.promptRow.active{border-color:color-mix(in srgb, var(--accent) 70%, transparent);box-shadow:0 0 0 5px color-mix(in srgb, var(--accent) 12%, transparent);}
+#promptText{font-size:31px;font-weight:600;color:rgba(255,255,255,.94);line-height:1.4;}
+.promptTag{flex:none;font-size:27px;font-weight:800;color:#06110d;background:var(--accent);padding:9px 18px;border-radius:14px;white-space:nowrap;}
+.caret{display:inline-block;width:3px;height:34px;background:var(--accent);margin-left:4px;vertical-align:-6px;border-radius:2px;}
+.statusRow{display:flex;align-items:center;gap:14px;margin:20px 4px 18px;height:44px;}
+.spinner{width:28px;height:28px;border-radius:50%;border:4px solid rgba(255,255,255,.16);border-top-color:var(--accent);display:block;}
+#statusText{font-size:28px;font-weight:700;color:rgba(255,255,255,.8);white-space:nowrap;}
+.miniBar{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;}
+.miniBar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#7cf7b0);border-radius:99px;}
+.notesRow{display:flex;gap:18px;margin-bottom:18px;}
+.noteCard{flex:1;border-radius:24px;padding:22px 26px;background:rgba(255,255,255,.055);border:1.5px solid rgba(255,255,255,.10);opacity:0;will-change:transform,opacity;}
+.noteHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.plat{font-size:23px;font-weight:800;padding:5px 14px;border-radius:9px;color:#0a0b10;white-space:nowrap;}
+.p-xhs{background:#ff5c7a;color:#fff;}
+.p-dy{background:#33e6d0;color:#06231f;}
+.p-bili{background:#ff8fb1;color:#3a0b1c;}
+.likes{font-size:26px;font-weight:800;color:var(--accent);}
+.noteTitle{font-size:32px;font-weight:700;line-height:1.32;color:rgba(255,255,255,.94);}
+.painRow{display:flex;align-items:center;gap:12px;margin-bottom:18px;height:56px;}
+.painChip{font-size:25px;font-weight:700;padding:9px 18px;border-radius:999px;background:color-mix(in srgb, var(--accent) 15%, transparent);border:1.5px solid color-mix(in srgb, var(--accent) 48%, transparent);color:var(--accent);white-space:nowrap;opacity:0;will-change:transform,opacity;}
+.painChip.dark{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.82);}
+#painCount{margin-left:auto;font-size:25px;font-weight:800;color:rgba(255,255,255,.9);white-space:nowrap;opacity:0;}
+.reportCard{border-radius:26px;padding:22px 24px;background:linear-gradient(160deg,rgba(61,242,200,.10),rgba(255,255,255,.045));border:1.5px solid rgba(61,242,200,.30);opacity:0;will-change:transform,opacity;}
+.reportHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:28px;font-weight:800;color:#fff;}
+.doneTag{font-size:24px;font-weight:800;color:#06110d;background:var(--accent);padding:5px 14px;border-radius:9px;}
+.tRow{display:grid;grid-template-columns:1.55fr 1fr .62fr;gap:10px;align-items:center;font-size:27px;font-weight:600;color:rgba(255,255,255,.9);padding:13px 4px;border-top:1.5px solid rgba(255,255,255,.08);}
+.tRow.tHead{color:rgba(255,255,255,.46);font-size:23px;border-top:none;padding-bottom:4px;}
+.tRow .plat{justify-self:start;font-size:22px;}
+.tRow.body{opacity:0;}
+
+/* ---------- scene C ---------- */
+.linkBar{display:flex;align-items:center;gap:16px;background:#0a0c13;border:2px solid rgba(255,255,255,.14);border-radius:24px;padding:16px 18px 16px 24px;height:92px;}
+.linkBar.ok{border-color:color-mix(in srgb, var(--accent) 68%, transparent);}
+.linkIco{font-size:30px;opacity:.8;}
+#linkText{flex:1;font-size:31px;font-weight:700;color:rgba(255,255,255,.94);white-space:nowrap;overflow:hidden;letter-spacing:.3px;}
+#parseBtn{flex:none;font-size:27px;font-weight:800;padding:11px 26px;border-radius:15px;background:var(--accent);color:#1a0d02;white-space:nowrap;}
+.videoMini{display:flex;align-items:center;gap:18px;margin:18px 0 16px;padding:16px 20px;border-radius:22px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.09);opacity:0;}
+.vmThumb{width:112px;height:70px;border-radius:14px;background:linear-gradient(135deg,#ff9b5c,#ff4d7e);display:flex;align-items:center;justify-content:center;font-size:30px;flex:none;color:#240610;}
+.vmTitle{font-size:29px;font-weight:800;color:#fff;}
+.vmMeta{font-size:24px;font-weight:600;color:rgba(255,255,255,.5);margin-top:4px;}
+.subtitleCard{border-radius:24px;padding:20px 24px;background:rgba(255,255,255,.045);border:1.5px solid rgba(255,255,255,.09);margin-bottom:16px;}
+.secLabel{display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:800;color:rgba(255,255,255,.85);margin-bottom:12px;}
+.secTag{font-size:22px;font-weight:700;color:rgba(255,255,255,.5);border:1.5px solid rgba(255,255,255,.16);padding:4px 12px;border-radius:8px;}
+.subLine{display:flex;align-items:baseline;gap:16px;font-size:33px;font-weight:700;color:rgba(255,255,255,.42);padding:10px 0;opacity:0;will-change:opacity,transform;}
+.subLine em{font-style:normal;font-size:24px;font-weight:700;color:rgba(255,255,255,.38);font-variant-numeric:tabular-nums;}
+.subLine.on{color:#fff;}
+.subLine.on em{color:var(--accent);}
+.frameCard{border-radius:24px;padding:20px 24px;background:linear-gradient(160deg,color-mix(in srgb, var(--accent) 14%, transparent),rgba(255,255,255,.04));border:1.5px solid color-mix(in srgb, var(--accent) 36%, transparent);opacity:0;will-change:transform,opacity;}
+.frameSteps{display:flex;align-items:center;gap:10px;}
+.fStep{font-size:26px;font-weight:800;padding:12px 15px;border-radius:14px;background:rgba(0,0,0,.34);border:1.5px solid rgba(255,255,255,.14);white-space:nowrap;color:#fff;}
+.fStep b{color:var(--accent);margin-right:4px;}
+.fArrow{font-size:24px;color:var(--accent);font-weight:900;}
+
+/* ---------- scene D ---------- */
+.terminal{border-radius:26px;background:#06070b;border:1.5px solid rgba(255,255,255,.12);padding:30px 30px 28px;font-family:"Cascadia Mono","Consolas","NSSC",monospace;margin-bottom:24px;}
+.termLine{font-size:32px;font-weight:700;line-height:1.42;color:#fff;min-height:100px;word-break:break-word;}
+.termLine .p{color:var(--accent);margin-right:10px;}
+.termProgress{display:flex;align-items:center;gap:16px;margin-top:14px;height:40px;opacity:0;}
+.tpBar{flex:1;height:12px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;}
+.tpBar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#7cf7b0);border-radius:99px;}
+#tpLabel{font-size:25px;font-weight:700;color:rgba(255,255,255,.62);white-space:nowrap;}
+.termDone{display:flex;align-items:center;gap:14px;margin-top:16px;font-size:30px;font-weight:800;color:#7CF7B0;opacity:0;}
+.termDone .tick{width:44px;height:44px;border-radius:50%;background:#7CF7B0;color:#052015;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none;}
+.benefits{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+.benefit{border-radius:26px;padding:34px 30px;background:rgba(255,255,255,.055);border:1.5px solid rgba(255,255,255,.10);opacity:0;will-change:transform,opacity;}
+.benefit b{display:block;font-size:46px;font-weight:900;color:#fff;line-height:1.2;margin-bottom:6px;}
+.benefit span{font-size:28px;font-weight:600;color:rgba(255,255,255,.56);}
+.benefit.gold{border-color:color-mix(in srgb, var(--accent) 46%, transparent);background:linear-gradient(160deg,color-mix(in srgb, var(--accent) 11%, transparent),rgba(255,255,255,.04));}
+.benefit.gold b{color:var(--accent);}
+
+/* ---------- scene E ---------- */
+.ctaWrap{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:8px;}
+.ctaKicker{font-size:36px;font-weight:800;color:rgba(255,255,255,.78);letter-spacing:2px;}
+.ctaKey{font-size:168px;font-weight:900;line-height:1.12;letter-spacing:2px;background:linear-gradient(96deg,#FFD84A 0%,#FF9B5C 60%,#FF6FA5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;margin:4px 0 6px;filter:drop-shadow(0 14px 40px rgba(255,180,60,.25));}
+.ctaSub{font-size:34px;font-weight:700;color:rgba(255,255,255,.86);margin-bottom:34px;}
+.packCard{display:flex;gap:18px;width:100%;margin-bottom:24px;}
+.packItem{flex:1;display:flex;gap:16px;align-items:center;text-align:left;border-radius:26px;padding:30px 26px;background:rgba(255,255,255,.055);border:1.5px solid rgba(255,255,255,.11);opacity:0;will-change:transform,opacity;}
+.packNum{font-size:30px;font-weight:900;color:#1a0d02;background:var(--accent);width:58px;height:58px;border-radius:18px;display:flex;align-items:center;justify-content:center;flex:none;}
+.packItem b{display:block;font-size:29px;font-weight:800;color:#fff;line-height:1.25;}
+.packItem span{font-size:23px;font-weight:600;color:rgba(255,255,255,.52);}
+.commentBar{display:flex;align-items:center;gap:16px;width:100%;background:#0a0c13;border:2px solid rgba(255,255,255,.14);border-radius:26px;padding:16px 18px 16px 20px;height:104px;margin-top:6px;}
+.cmtAvatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#FFD84A,#FF8A5B);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:25px;color:#231000;flex:none;}
+.cmtInput{flex:1;font-size:30px;font-weight:600;color:rgba(255,255,255,.38);white-space:nowrap;}
+.cmtInput b{color:#fff;font-weight:800;}
+.cmtSend{flex:none;font-size:27px;font-weight:800;padding:11px 26px;border-radius:15px;background:var(--accent);color:#1a0d02;}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="glowA"></div>
+  <div id="glowB"></div>
+  <div id="grid"></div>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+
+  <div id="topbar">
+    <div class="brand"><i></i>Mino · AI 养成版</div>
+    <div id="topPill">WorkBuddy × Agent Reach</div>
+  </div>
+
+  <div id="captionZone"><div id="captionText"></div></div>
+
+  <div id="mockWrap">
+    <!-- ============ A · HOOK ============ -->
+    <div class="mock" id="mockA">
+      <div class="mhead">
+        <div class="mleft"><span class="dots"><i></i><i></i><i></i></span><span class="mtitle" id="hookRepoPath">GitHub · Panniantong / Agent-Reach</span></div>
+        <span class="mtag">仓库信息示意</span>
+      </div>
+      <div class="repo">
+        <div class="repoTop">
+          <div id="repoTrend">🏆 #1 Repository Of The Day</div>
+          <div class="repoStars">★ <span id="starNum">0</span></div>
+        </div>
+        <div class="repoTitle" id="hookTitle">Agent<span>Reach</span></div>
+        <div class="repoTag" id="hookTag">让 AI Agent 够得着它自己上不去的互联网</div>
+        <div class="repoChips" id="hookChips">
+          <span class="metaChip y">MIT 开源</span><span class="metaChip">Python 3.10+</span><span class="metaChip">14+ 平台</span><span class="metaChip">零 API 费用</span>
+        </div>
+        <div class="repoStats" id="hookStats">
+          <div><b>115K+</b><span>GitHub Stars</span></div>
+          <div><b>#116</b><span>Global Rank</span></div>
+          <div><b>0 元</b><span>API 成本</span></div>
+        </div>
+      </div>
+      <div class="orbit" id="orbit"></div>
+      <div id="suckBanner">全网素材，一次扒回 ✓</div>
+    </div>
+
+    <!-- ============ B · RESEARCH ============ -->
+    <div class="mock" id="mockB">
+      <div class="mhead">
+        <div class="mleft"><span class="ava">W</span><span class="mtitle">WorkBuddy <span class="gdot"></span> explainer-video 已接入</span></div>
+        <span class="mtag">界面示意</span>
+      </div>
+      <div class="channels" id="channelsRow"><span class="cl">已接入平台</span><span class="chipS">小红书</span><span class="chipS">B站</span><span class="chipS">抖音</span><span class="chipS">公众号</span><span class="chipS">YouTube</span><span class="chipS">+9</span></div>
+      <div class="promptRow" id="promptRow">
+        <div style="flex:1"><span id="promptText"></span><span class="caret" id="promptCaret"></span></div>
+        <div class="promptTag">/Agent Reach</div>
+      </div>
+      <div class="statusRow">
+        <span class="spinner" id="spinner"></span>
+        <span id="statusText">调用 Agent Reach 检索小红书 / B站 / 抖音…</span>
+        <div class="miniBar"><i id="miniFill"></i></div>
+      </div>
+      <div class="notesRow">
+        <div class="noteCard" id="note0"><div class="noteHead"><span class="plat p-xhs">小红书</span><span class="likes">1.8w 赞</span></div><div class="noteTitle">普通人做AI自媒体避坑指南</div></div>
+        <div class="noteCard" id="note1"><div class="noteHead"><span class="plat p-dy">抖音</span><span class="likes">4.2w 赞</span></div><div class="noteTitle">一个人用AI做自媒体全流程</div></div>
+      </div>
+      <div class="painRow">
+        <span class="painChip" id="pain0">「不知每天拍什么」</span>
+        <span class="painChip dark" id="pain1">「AI 工具太多上手难」</span>
+        <span class="painCount" id="painCount">186 条痛点 · 24 篇爆款</span>
+      </div>
+      <div class="reportCard" id="reportCard">
+        <div class="reportHead"><span id="reportTitle">AI 自媒体 · 爆款选题分析报告</span><span class="doneTag">已生成 ✓</span></div>
+        <div class="tRow tHead"><span>推荐选题</span><span>评论区痛点</span><span>平台</span></div>
+        <div class="tRow body" id="t0"><span>AI自媒体日更选题工作流</span><span>不知拍什么</span><span class="plat p-xhs">小红书</span></div>
+        <div class="tRow body" id="t1"><span>零基础3步跑通AI内容号</span><span>上手门槛高</span><span class="plat p-dy">抖音</span></div>
+        <div class="tRow body" id="t2"><span>一人用AI批量拆爆款实测</span><span>剪辑效率低</span><span class="plat p-bili">B站</span></div>
+      </div>
+      <div class="dock"><span class="plus">＋</span><span class="dockText">继续追问：把选题表排成 7 天发布计划</span><span class="dockTag">/Agent Reach</span><span class="dockSend">↑</span></div>
+    </div>
+
+    <!-- ============ C · TEARDOWN ============ -->
+    <div class="mock" id="mockC">
+      <div class="mhead">
+        <div class="mleft"><span class="ava">W</span><span class="mtitle">WorkBuddy <span class="gdot"></span> explainer-video</span></div>
+        <span class="mtag">界面示意</span>
+      </div>
+      <div class="linkBar" id="linkBar">
+        <span class="linkIco">🔗</span><span id="linkText"></span><span id="parseBtn">解析</span>
+      </div>
+      <div class="videoMini" id="videoMini">
+        <div class="vmThumb">▶</div>
+        <div><div class="vmTitle" id="vmTitle">罗永浩的十字路口 · 访谈</div><div class="vmMeta" id="vmMeta">bilibili 公开视频 · 示例链接</div></div>
+      </div>
+      <div class="subtitleCard">
+        <div class="secLabel"><span>爆款节奏</span><span class="secTag">拆解示意</span></div>
+        <div class="subLine" data-i="0"><em>00:03</em>我外婆多付了一遍钱</div>
+        <div class="subLine" data-i="1"><em>00:07</em>那老板为什么要说你是偷的</div>
+        <div class="subLine" data-i="2"><em>00:11</em>但你到今天也不知道</div>
+        <div class="subLine" data-i="3"><em>00:15</em>但是也没有去帮我去澄清</div>
+      </div>
+      <div class="frameCard" id="frameCard">
+        <div class="secLabel"><span>可拍框架</span><span class="doneTag">已生成 ✓</span></div>
+        <div class="frameSteps">
+          <span class="fStep"><b>①</b>冲突开场</span><span class="fArrow">→</span>
+          <span class="fStep"><b>②</b>细节展开</span><span class="fArrow">→</span>
+          <span class="fStep"><b>③</b>反转追问</span><span class="fArrow">→</span>
+          <span class="fStep"><b>④</b>观点收束</span>
+        </div>
+      </div>
+      <div class="dock"><span class="plus">＋</span><span class="dockText">按这个框架，写一版我的口播稿</span><span class="dockTag">/Agent Reach</span><span class="dockSend">↑</span></div>
+    </div>
+
+    <!-- ============ D · INSTALL ============ -->
+    <div class="mock" id="mockD">
+      <div class="mhead">
+        <div class="mleft"><span class="ava">W</span><span class="mtitle">WorkBuddy · 安装指令</span></div>
+        <span class="mtag">界面示意</span>
+      </div>
+      <div class="terminal">
+        <div class="termLine"><span class="p">›</span><span id="installCmdText"></span><span class="caret" id="installCaret"></span></div>
+        <div class="termProgress" id="termProgress"><div class="tpBar"><i id="tpFill"></i></div><span id="tpLabel">正在安装 Agent Reach…</span></div>
+        <div class="termDone" id="termDone"><span class="tick">✓</span>安装完成 · Agent Reach 已接入 WorkBuddy</div>
+      </div>
+      <div class="benefits">
+        <div class="benefit gold" id="ben0"><b>完全免费</b><span>开源工具，不收会员费</span></div>
+        <div class="benefit gold" id="ben1"><b>0 接口费</b><span>不用花钱买 API</span></div>
+        <div class="benefit" id="ben2"><b>数据存本地</b><span>账号与采集结果不上传</span></div>
+        <div class="benefit" id="ben3"><b>开源 MIT</b><span>代码公开可查</span></div>
+      </div>
+      <div class="dock"><span class="plus">＋</span><span class="dockText">装好后直接说：扒一下今天的 AI 热点</span><span class="dockTag">/Agent Reach</span><span class="dockSend">↑</span></div>
+    </div>
+
+    <!-- ============ E · CTA ============ -->
+    <div class="mock" id="mockE">
+      <div class="mhead">
+        <div class="mleft"><span class="ava" style="background:linear-gradient(135deg,#FFD84A,#FF8A5B);color:#231000">M</span><span class="mtitle">评论区 · 领取资料包</span></div>
+        <span class="mtag">界面示意</span>
+      </div>
+      <div class="ctaWrap">
+        <div class="ctaKicker">评论区扣</div>
+        <div class="ctaKey" id="ctaKey">「技能」</div>
+        <div class="ctaSub">安装链接 + 爆款指令模板，打包发你</div>
+        <div class="packCard">
+          <div class="packItem" id="pack0"><span class="packNum">01</span><div><b>Agent Reach 安装链接</b><span>跟着步骤就能装好</span></div></div>
+          <div class="packItem" id="pack1"><span class="packNum">02</span><div><b>爆款指令模板</b><span>找选题 / 拆爆款 两套</span></div></div>
+        </div>
+        <div class="commentBar" id="commentBar">
+          <span class="cmtAvatar">M</span>
+          <div class="cmtInput">说点什么… <b id="typedSkill"></b><span class="caret" id="cmtCaret"></span></div>
+          <span class="cmtSend" id="cmtSend">发送</span>
+        </div>
+        <div class="followPill" id="followPill">＋ 关注 Mino（AI养成版）</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="handle">Mino（AI养成版）· 每天拆一个 AI 技能</div>
+  <div id="progTrack"><div id="progFill"></div></div>
+</div>
+
+<script src="content.js"></script>
+<script src="timeline.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const seg=(t,a,b)=>clamp((t-a)/Math.max(1e-6,b-a));
+const eOut=x=>1-Math.pow(1-x,3);
+const eInOut=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eBack=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2);};
+const lerp=(a,b,p)=>a+(b-a)*p;
+
+/* ---------- 当日内容（content.js 由 08_每日流水线/build_all.py 生成；缺失时用页面默认 Agent Reach 文案） ---------- */
+const C=(window.CONTENT&&typeof window.CONTENT==="object")?window.CONTENT:{};
+const cv=(p,d)=>(p===undefined||p===null||p==="")?d:p;
+function setTxt(sel,txt){const el=document.querySelector(sel); if(el&&txt!==undefined&&txt!==null) el.textContent=txt;}
+
+/* ---------- timeline helpers ---------- */
+const TL_=window.TL;
+let BEATS=[]; // flattened
+if(TL_){
+  TL_.lines.forEach((ln,li)=>ln.beats.forEach((b,bi)=>BEATS.push({li,bi,line:ln,start:b.start,end:b.end,text:b.text,hl:b.hl||[],scene:ln.scene})));
+}
+function lineById(id){return TL_.lines.find(l=>l.id===id);}
+function beat(id,i){return lineById(id).beats[i];}
+function lineSpan(id){const l=lineById(id);return [l.start,l.end];}
+
+/* ---------- caption ---------- */
+const ACCENT={hook:"#FFE04A",research:"#3DF2C8",teardown:"#FF9E63",install:"#A593FF",cta:"#FFD84A"};
+const ACCENT2={hook:"#FFB43D",research:"#5BC8FF",teardown:"#FF6E8E",install:"#5BD7FF",cta:"#FF8A5B"};
+const SIZES=[[11,100],[15,88],[19,80],[25,72],[999,64]];
+let curBeatIdx=-1;
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function strEm(s){let w=0;for(const ch of s){if(ch===" ")w+=.32;else if(/[\x21-\x7e]/.test(ch))w+=.62;else w+=1;}return w;}
+function sizeFor(text){const lines=text.split("|");const m=Math.max(...lines.map(strEm));return Math.max(52,Math.min(100,Math.floor(930/m)));}
+function renderBeat(b){
+  const size=sizeFor(b.text);
+  let html=esc(b.text).replace(/\|/g,"<br>");
+  (b.hl||[]).forEach(h=>{
+    const eh=esc(h);
+    html=html.split(eh).join(`<span class="hl">${eh}</span>`);
+  });
+  $("captionText").innerHTML=html;
+  $("captionText").style.fontSize=size+"px";
+}
+function updateCaptions(t){
+  let idx=-1;
+  for(let i=0;i<BEATS.length;i++){ if(t>=BEATS[i].start-0.06 && t<BEATS[i].end) {idx=i;break;} }
+  const el=$("captionText");
+  if(idx<0){ el.style.opacity=0; curBeatIdx=-1; return; }
+  const b=BEATS[idx];
+  if(idx!==curBeatIdx){ renderBeat(b); curBeatIdx=idx; }
+  const tin=seg(t,b.start-0.06,b.start+0.22);
+  const tout=1-seg(t,b.end-0.16,b.end);
+  const p=eOut(tin);
+  el.style.opacity=(p*tout).toFixed(3);
+  el.style.transform=`translateY(${((1-p)*34 - (1-tout)*-20).toFixed(2)}px) scale(${(0.985+0.015*p).toFixed(4)})`;
+  el.style.filter=`blur(${((1-p)*8+(1-tout)*4).toFixed(2)}px)`;
+}
+
+/* ---------- scenes ---------- */
+const SCENES=["hook","research","teardown","install","cta"];
+const MOCKS={hook:"mockA",research:"mockB",teardown:"mockC",install:"mockD",cta:"mockE"};
+function sceneSpan(name){const l=TL_.lines.find(x=>x.scene===name);return [l.start,l.end];}
+
+/* orbit chips for scene A（位置固定，文案/配色可由 content.json 的 hook.orbit 覆盖） */
+const DEFAULT_CHIPS=[
+  {t:"YouTube",c:"#FF5B5B",x:46,y:656,r:-6},{t:"小红书",c:"#FF4D7A",x:408,y:640,r:4},
+  {t:"B站",c:"#4DE3FF",x:724,y:664,r:-4},{t:"抖音",c:"#3BF0E0",x:70,y:786,r:4},
+  {t:"X",c:"#FFFFFF",x:398,y:772,r:-3},{t:"Reddit",c:"#FF8A3D",x:700,y:796,r:5},
+  {t:"公众号",c:"#7CF7B0",x:150,y:910,r:-3},{t:"GitHub",c:"#C9C2FF",x:566,y:906,r:4}
+];
+const PALETTE=["#FF5B5B","#3BF0E0","#FFD84A","#7CF7B0","#C9C2FF","#FF8A3D","#4DE3FF","#FF6E9C"];
+const CHIPS=DEFAULT_CHIPS.map((c,i)=>{
+  const o=(C.hook&&C.hook.orbit&&C.hook.orbit[i])||[];
+  return {...c, t:cv(o[0],c.t), c:cv(o[1],PALETTE[i%PALETTE.length])};
+});
+function initChips(){
+  const wrap=$("orbit");
+  CHIPS.forEach((c,i)=>{
+    const d=document.createElement("div"); d.className="pchip"; d.textContent=c.t; d.style.background=c.c;
+    d.style.left="0px"; d.style.top="0px"; d.dataset.i=i; wrap.appendChild(d);
+  });
+}
+function animHook(t,span){
+  const [s0]=span;
+  // repo fade in
+  const inP=eOut(seg(t,s0,s0+0.5));
+  const repo=document.querySelector("#mockA .repo");
+  repo.style.opacity=inP; repo.style.transform=`translateY(${(1-inP)*30}px)`;
+  // stars counter during line L1
+  const l1=lineById("L1");
+  const cp=eOut(seg(t,l1.start+0.2,beat("L1",1).end));
+  const stars=cv(C.hook&&C.hook.starCount,115), suffix=cv(C.hook&&C.hook.starSuffix,"K");
+  $("starNum").textContent=Math.round(stars*cp)+suffix;
+  // chips: drift in then suck into the card at beat 3-4
+  const suckFrom=beat("L1",3).start+0.25, suckEnd=beat("L1",4).end-0.15;
+  const chips=document.querySelectorAll("#orbit .pchip");
+  const cx=408, cy=196;
+  chips.forEach((el,i)=>{
+    const c=CHIPS[i];
+    const inA=eOut(seg(t,s0+0.15+i*0.05,s0+0.65+i*0.05));
+    const suck=seg(t,suckFrom+i*0.07,suckFrom+0.62+i*0.07);
+    const x=c.x+ (cx-c.x)*suck + Math.sin(t*0.8+i)*5;
+    const y=c.y+ (cy-c.y)*suck + Math.sin(t*1.1+i*1.3)*8;
+    el.style.opacity=(inA*(1-suck)).toFixed(3);
+    el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${c.r}deg) scale(${((0.86+0.14*inA)*(1-0.55*suck)).toFixed(3)})`;
+  });
+  // banner
+  const b=seg(t,beat("L1",3).start+0.95,beat("L1",3).start+1.35);
+  const banner=$("suckBanner");
+  banner.style.opacity=eOut(b).toFixed(3);
+  banner.style.transform=`translateX(-50%) translateY(${(1-eOut(b))*20}px) scale(${0.9+0.1*eBack(b)})`;
+}
+
+/* scene B */
+const PROMPT_TEXT=cv(C.research&&C.research.prompt,"扒小红书、B站、抖音「AI自媒体」热门笔记和评论区高频痛点，整理成选题表");
+const STATUS_TEXT=cv(C.research&&C.research.status,"调用 Agent Reach 检索小红书 / B站 / 抖音…");
+const STATUS_DONE=cv(C.research&&C.research.statusDone,"抓取完成 · 24 篇爆款 / 186 条痛点");
+const PAIN_TEXTS=[cv(C.research&&C.research.pains&&C.research.pains[0],"「不知每天拍什么」"),cv(C.research&&C.research.pains&&C.research.pains[1],"「AI 工具太多上手难」")];
+function animResearch(t){
+  const b0=beat("L2",0),b1=beat("L2",1),b2=beat("L2",2),b3=beat("L2",3);
+  // input typing in beat0
+  const typeP=seg(t,b0.start+0.12,b0.end-0.15);
+  const n=Math.floor(PROMPT_TEXT.length*clamp(typeP));
+  $("promptText").textContent=PROMPT_TEXT.slice(0,n);
+  $("promptRow").classList.toggle("active", t>=b0.start-0.1 && t<b1.end);
+  $("promptCaret").style.opacity=(Math.floor(t*3)%2===0)?1:0;
+  // status & progress
+  const st=eOut(seg(t,b0.end-0.25,b0.end+0.15))*(1-seg(t,b2.start-0.2,b2.start+0.2));
+  document.querySelector("#mockB .statusRow").style.opacity=Math.max(st, 0.00).toFixed(3);
+  const prog=eInOut(seg(t,b0.end-0.1,b2.start+0.1));
+  $("miniFill").style.width=(prog*100).toFixed(1)+"%";
+  $("statusText").textContent= prog<0.99 ? STATUS_TEXT : STATUS_DONE;
+  $("spinner").style.opacity=prog<0.99?1:0;
+  // notes cards
+  [[0,b1.start+0.05],[1,b1.start+0.38]].forEach(([i,ts])=>{
+    const el=$("note"+i); const p=seg(t,ts,ts+0.36); const e=eOut(p);
+    el.style.opacity=e.toFixed(3); el.style.transform=`translateY(${(1-e)*36}px) scale(${(0.94+0.06*eBack(p)).toFixed(3)})`;
+  });
+  // pain chips
+  [[0,b2.start+0.05,PAIN_TEXTS[0],true],[1,b2.start+0.55,PAIN_TEXTS[1],false]].forEach(([i,ts,txt,tone])=>{
+    const el=$("pain"+i); const p=seg(t,ts,ts+0.34); const e=eOut(p);
+    el.textContent=txt;
+    el.style.opacity=e.toFixed(3); el.style.transform=`translateY(${(1-e)*22}px) scale(${(0.9+0.1*eBack(p)).toFixed(3)})`;
+  });
+  const pc=eOut(seg(t,b2.start+0.95,b2.start+1.3));
+  $("painCount").style.opacity=pc.toFixed(3);
+  $("painCount").style.transform=`translateX(${(1-pc)*24}px)`;
+  // report
+  const rp=eOut(seg(t,b3.start-0.1,b3.start+0.3));
+  const rc=$("reportCard");
+  rc.style.opacity=rp.toFixed(3); rc.style.transform=`translateY(${(1-rp)*40}px) scale(${(0.97+0.03*rp).toFixed(3)})`;
+  [[0,"t0",b3.start+0.15],[1,"t1",b3.start+0.42],[2,"t2",b3.start+0.69]].forEach(([i,id,ts])=>{
+    const el=$(id); const p=seg(t,ts,ts+0.32); const e=eOut(p);
+    el.style.opacity=e.toFixed(3); el.style.transform=`translateX(${(1-e)*26}px)`;
+  });
+}
+
+/* scene C */
+const HOST=cv(C.teardown&&C.teardown.link,"bilibili.com/video/BV1B5xkzPEhx");
+function animTeardown(t){
+  const b0=beat("L3",0),b1=beat("L3",1),b2=beat("L3",2),b3=beat("L3",3);
+  // link typed during beat1
+  const tp=seg(t,b1.start+0.05,b1.end-0.2);
+  const n=Math.floor(HOST.length*clamp(tp));
+  $("linkText").textContent=n?HOST.slice(0,n):"粘贴视频链接…";
+  $("linkText").style.color=n?"rgba(255,255,255,.94)":"rgba(255,255,255,.34)";
+  const ok=t>=b2.start;
+  $("linkBar").classList.toggle("ok",ok);
+  $("parseBtn").textContent=ok?"已解析 ✓":"解析";
+  // video mini
+  const vp=eOut(seg(t,b1.start-0.2,b1.start+0.25));
+  $("videoMini").style.opacity=vp.toFixed(3); $("videoMini").style.transform=`translateY(${(1-vp)*20}px)`;
+  // subtitles: appear sequentially from beat2
+  const lines=document.querySelectorAll("#mockC .subLine");
+  const t0=b2.start+0.05;
+  lines.forEach((el,i)=>{
+    const ts=t0+i*0.42; const p=seg(t,ts,ts+0.3); const e=eOut(p);
+    const isOn = t>=ts && (i===3 ? true : t < t0+(i+1)*0.42+0.2);
+    el.classList.toggle("on", (t>=ts) && i===(Math.min(3,Math.floor((t-t0)/0.42))));
+    el.style.opacity=(0.35+0.65*e).toFixed(3);
+    el.style.transform=`translateX(${(1-e)*22}px)`;
+  });
+  // frame card
+  const fp=eOut(seg(t,b3.start-0.05,b3.start+0.35));
+  const fc=$("frameCard"); fc.style.opacity=fp.toFixed(3); fc.style.transform=`translateY(${(1-fp)*34}px) scale(${(0.97+0.03*fp).toFixed(3)})`;
+  document.querySelectorAll("#mockC .fStep").forEach((el,i)=>{
+    const p=seg(t,b3.start+0.12+i*0.17,b3.start+0.42+i*0.17); const e=eOut(p);
+    el.style.opacity=e.toFixed(3);
+  });
+  document.querySelectorAll("#mockC .fArrow").forEach((el,i)=>{
+    const p=seg(t,b3.start+0.25+i*0.17,b3.start+0.5+i*0.17); const e=eOut(p);
+    el.style.opacity=e.toFixed(3);
+  });
+}
+
+/* scene D */
+const INSTALL_CMD=cv(C.install&&C.install.cmd,"帮我安装这个技能：github.com/Panniantong/Agent-Reach");
+function animInstall(t){
+  const b0=beat("L4",0),b1=beat("L4",1),b2=beat("L4",2),b3=beat("L4",3);
+  const tp=seg(t,b1.start,b1.end-0.15);
+  const n=Math.floor(INSTALL_CMD.length*clamp(tp));
+  $("installCmdText").textContent=INSTALL_CMD.slice(0,n);
+  $("installCaret").style.opacity=(t<b1.end-0.1)?((Math.floor(t*3)%2===0)?1:0):0;
+  // progress
+  const pp=seg(t,b1.start+0.3,b1.end-0.2);
+  const pe=$("termProgress"); pe.style.opacity=(t>=b1.start+0.3?1:0)*(1-seg(t,b1.end-0.25,b1.end));
+  $("tpFill").style.width=(eInOut(clamp(pp))*100).toFixed(1)+"%";
+  // done
+  const dp=eOut(seg(t,b1.end-0.22,b1.end+0.15));
+  const de=$("termDone"); de.style.opacity=dp.toFixed(3); de.style.transform=`translateY(${(1-dp)*16}px)`;
+  // benefits
+  [[0,"ben0",b2.start+0.02,b2.start+0.32],[1,"ben1",b2.start+0.42,b2.start+0.72],[2,"ben2",b3.start+0.55,b3.start+0.85],[3,"ben3",b3.start+1.05,b3.start+1.35]].forEach(([i,id,ts,te])=>{
+    const el=$(id); const p=seg(t,ts,te); const e=eOut(p);
+    el.style.opacity=e.toFixed(3); el.style.transform=`translateY(${(1-e)*30}px) scale(${(0.94+0.06*eBack(p)).toFixed(3)})`;
+  });
+}
+
+/* scene E */
+function animCta(t){
+  const l5=lineById("L5"); const b0=l5.beats[0], b1=l5.beats[1];
+  // big key pulse in
+  const kp=seg(t,l5.start-0.05,l5.start+0.4); const ke=eBack(kp);
+  const ck=$("ctaKey"); ck.style.transform=`scale(${(0.8+0.2*ke).toFixed(3)}) rotate(${(-3+3*eOut(kp)).toFixed(2)}deg)`; ck.style.opacity=clamp(kp*3).toFixed(3);
+  const kpulse=1+0.035*Math.sin((t-l5.start)*5.2);
+  ck.style.transform=`scale(${((0.8+0.2*ke)*kpulse).toFixed(3)}) rotate(-3deg)`;
+  document.querySelector("#mockE .ctaKicker").style.opacity=eOut(seg(t,l5.start,l5.start+0.3)).toFixed(3);
+  document.querySelector("#mockE .ctaSub").style.opacity=eOut(seg(t,b0.end-0.2,b0.end+0.25)).toFixed(3);
+  [[0,"pack0",b1.start+0.02,b1.start+0.32],[1,"pack1",b1.start+0.3,b1.start+0.6]].forEach(([i,id,ts,te])=>{
+    const el=$(id); const p=seg(t,ts,te); const e=eOut(p);
+    el.style.opacity=e.toFixed(3); el.style.transform=`translateY(${(1-e)*26}px) scale(${(0.94+0.06*eBack(p)).toFixed(3)})`;
+  });
+  // comment typing "技能"
+  const cp=seg(t,b0.start+0.35,b0.start+1.0);
+  const keyWord=cv(C.cta&&C.cta.typed,"技能");
+  const typed=keyWord.slice(0,Math.floor(clamp(cp)*keyWord.length));
+  $("typedSkill").textContent= typed? " "+typed : "";
+  $("commentBar").style.opacity=eOut(seg(t,b0.start,b0.start+0.3)).toFixed(3);
+  const sent=t>=b1.start+0.55;
+  const sb=$("cmtSend"); sb.textContent=sent?"已发送 ✓":"发送";
+  sb.style.background= sent? "#7CF7B0" : "var(--accent)";
+  const fp=eOut(seg(t,b1.start+0.35,b1.start+0.75));
+  const fe=$("followPill"); fe.style.opacity=fp.toFixed(3); fe.style.transform=`translateY(${(1-fp)*22}px) scale(${(0.94+0.06*eBack(seg(t,b1.start+0.35,b1.start+0.8))).toFixed(3)})`;
+}
+
+/* ---------- 把当日 content.json 的静态文案写入页面 ---------- */
+function applyContent(){
+  const h=C.hook||{};
+  if(C.topPill) $("topPill").textContent=C.topPill;
+  if(h.repoPath) $("hookRepoPath").textContent="GitHub · "+h.repoPath;
+  if(h.trend) $("repoTrend").textContent=h.trend;
+  if(h.titleA!==undefined||h.titleB!==undefined){
+    $("hookTitle").innerHTML=esc(cv(h.titleA,"Agent"))+"<span>"+esc(cv(h.titleB,"Reach"))+"</span>";
+  }
+  if(h.tagline) $("hookTag").textContent=h.tagline;
+  if(h.chips){
+    $("hookChips").innerHTML=h.chips.slice(0,4).map((c,i)=>`<span class="metaChip${i===0?" y":""}">${esc(c)}</span>`).join("");
+  }
+  if(h.stats){
+    $("hookStats").innerHTML=h.stats.slice(0,3).map(s=>`<div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join("");
+  }
+  if(h.banner) $("suckBanner").textContent=h.banner;
+
+  const r=C.research||{};
+  if(r.channels){
+    $("channelsRow").innerHTML='<span class="cl">'+esc(cv(r.label,"已接入平台"))+'</span>'+r.channels.map(t=>`<span class="chipS">${esc(t)}</span>`).join("");
+  }
+  if(r.notes){
+    r.notes.slice(0,2).forEach((n,i)=>{
+      const el=$("note"+i); if(!el) return;
+      const pl=el.querySelector(".plat"); pl.textContent=n[0]; pl.className="plat "+cv(n[1],"p-xhs");
+      el.querySelector(".likes").textContent=cv(n[2],""); el.querySelector(".noteTitle").textContent=cv(n[3],"");
+    });
+  }
+  if(r.painCount) $("painCount").textContent=r.painCount;
+  if(r.reportTitle) $("reportTitle").textContent=r.reportTitle;
+  if(r.reportHead){
+    const hs=document.querySelectorAll("#reportCard .tHead span");
+    r.reportHead.slice(0,3).forEach((t,i)=>{ if(hs[i]) hs[i].textContent=t; });
+  }
+  if(r.rows){
+    r.rows.slice(0,3).forEach((row,i)=>{
+      const el=$("t"+i); if(!el) return;
+      const sp=el.querySelectorAll("span");
+      sp[0].textContent=cv(row[0],""); sp[1].textContent=cv(row[1],""); sp[2].textContent=cv(row[3],cv(row[2],""));
+      sp[2].className="plat "+cv(row[2],"p-xhs");
+    });
+  }
+  if(r.dock) setTxt("#mockB .dockText", r.dock);
+
+  const td=C.teardown||{};
+  if(td.vmTitle) $("vmTitle").textContent=td.vmTitle;
+  if(td.vmMeta) $("vmMeta").textContent=td.vmMeta;
+  if(td.subs){
+    document.querySelectorAll("#mockC .subLine").forEach((el,i)=>{
+      if(td.subs[i]===undefined) return;
+      el.innerHTML="<em>"+esc((td.subTimestamps&&td.subTimestamps[i])||"")+"</em>"+esc(td.subs[i]);
+    });
+  }
+  if(td.steps){
+    const nums=["①","②","③","④"];
+    document.querySelectorAll("#mockC .fStep").forEach((el,i)=>{
+      if(td.steps[i]===undefined) return;
+      el.innerHTML="<b>"+nums[i]+"</b>"+esc(td.steps[i]);
+    });
+  }
+  if(td.dock) setTxt("#mockC .dockText", td.dock);
+
+  const ins=C.install||{};
+  if(ins.progress) $("tpLabel").textContent=ins.progress;
+  if(ins.done) $("termDone").innerHTML='<span class="tick">✓</span>'+esc(ins.done);
+  if(ins.benefits){
+    ins.benefits.slice(0,4).forEach((b,i)=>{
+      const el=$("ben"+i); if(!el) return;
+      el.className="benefit"+(b[2]?" gold":"");
+      const bs=el.querySelector("b"), ss=el.querySelector("span");
+      if(bs) bs.textContent=b[0]; if(ss) ss.textContent=b[1];
+    });
+  }
+  if(ins.dock) setTxt("#mockD .dockText", ins.dock);
+
+  const ct=C.cta||{};
+  if(ct.kicker) setTxt("#mockE .ctaKicker", ct.kicker);
+  if(ct.key) $("ctaKey").textContent=ct.key;
+  if(ct.sub) setTxt("#mockE .ctaSub", ct.sub);
+  if(ct.packs){
+    ct.packs.slice(0,2).forEach((p,i)=>{
+      const el=$("pack"+i); if(!el) return;
+      const b=el.querySelector("b"), s=b?b.nextElementSibling:null;
+      if(b) b.textContent=p[0]; if(s) s.textContent=p[1];
+    });
+  }
+  if(ct.follow) $("followPill").textContent=ct.follow;
+  if(C.handle) $("handle").textContent=C.handle;
+
+  const tag=cv(C.dockTag, cv(r.promptTag, ""));
+  if(tag) document.querySelectorAll(".dockTag").forEach(el=>el.textContent=tag);
+  const ptag=cv(r.promptTag, "");
+  if(ptag) setTxt("#promptRow .promptTag", ptag);
+}
+
+/* ---------- main seek ---------- */
+window.seek=function(t){
+  if(!TL_) return;
+  const N=TL_.duration;
+  $("progFill").style.width=(clamp(t/N)*100).toFixed(2)+"%";
+  // active scene determines accent
+  let active=SCENES[0];
+  for(const s of SCENES){const sp=sceneSpan(s); if(t>=sp[0]-0.25){active=s;}}
+  document.documentElement.style.setProperty("--accent",ACCENT[active]);
+  document.documentElement.style.setProperty("--accent2",ACCENT2[active]);
+  // glows slowly move
+  const gx=60*Math.sin(t*0.35), gy=50*Math.cos(t*0.27);
+  $("glowA").style.transform=`translate(${gx}px,${gy}px)`;
+  $("glowB").style.transform=`translate(${-gx*0.8}px,${-gy*0.7}px)`;
+  // scenes
+  SCENES.forEach((s,si)=>{
+    const el=$(MOCKS[s]); const [a,b]=sceneSpan(s);
+    const inP=eOut(seg(t,a-0.14,a+0.26));
+    const outP=si===SCENES.length-1?0:seg(t,b-0.02,b+0.24);
+    const vis=inP*(1-outP);
+    el.style.opacity=vis.toFixed(3);
+    el.style.transform=`translateY(${((1-inP)*46 - outP*36).toFixed(2)}px) scale(${(0.972+0.028*inP).toFixed(4)})`;
+    el.style.pointerEvents=vis>0.5?"auto":"none";
+    if(vis<=0.001) return;
+    if(s==="hook") animHook(t,[a,b]);
+    else if(s==="research") animResearch(t);
+    else if(s==="teardown") animTeardown(t);
+    else if(s==="install") animInstall(t);
+    else if(s==="cta") animCta(t);
+  });
+  updateCaptions(t);
+};
+
+applyContent();
+initChips();
+window.seek(0);
+</script>
+</body>
+</html>

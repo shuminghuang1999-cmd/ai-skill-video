@@ -1,0 +1,14 @@
+{
+  "owner": "{你的名字}（本人）",
+  "created": "YYYY-MM-DD",
+  "authorization": "本人授权，仅用于本人账号视频配音",
+  "engine": "Qwen3-TTS-12Hz-0.6B-Base（本地 CPU 推理，qwen-tts）",
+  "ref_audio": "ref.wav",
+  "ref_text": "ref.txt",
+  "settings": {
+    "temperature": 0.55,
+    "top_k": 40,
+    "repetition_penalty": 1.1,
+    "max_new_tokens": 420
+  }
+}
