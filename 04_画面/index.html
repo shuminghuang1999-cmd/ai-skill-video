@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>explainer-video 同款口播 · 1080x1920</title>
+<title>AI 技能同款口播 · 1080x1920</title>
 <style>
 @font-face{font-family:"NSSC";src:url("file:///C:/Windows/Fonts/NotoSansSC-VF.ttf") format("truetype");font-weight:100 900;font-style:normal;}
 :root{--accent:#FFE04A;}
@@ -225,7 +225,7 @@ html,body{margin:0;padding:0;background:#000;overflow:hidden;}
     <!-- ============ B · RESEARCH ============ -->
     <div class="mock" id="mockB">
       <div class="mhead">
-        <div class="mleft"><span class="ava">W</span><span class="mtitle">WorkBuddy <span class="gdot"></span> explainer-video 已接入</span></div>
+        <div class="mleft"><span class="ava">W</span><span class="mtitle" id="mtitleB">WorkBuddy <span class="gdot"></span> 已接入</span></div>
         <span class="mtag">界面示意</span>
       </div>
       <div class="channels" id="channelsRow"><span class="cl">已接入平台</span><span class="chipS">小红书</span><span class="chipS">B站</span><span class="chipS">抖音</span><span class="chipS">公众号</span><span class="chipS">YouTube</span><span class="chipS">+9</span></div>
@@ -260,7 +260,7 @@ html,body{margin:0;padding:0;background:#000;overflow:hidden;}
     <!-- ============ C · TEARDOWN ============ -->
     <div class="mock" id="mockC">
       <div class="mhead">
-        <div class="mleft"><span class="ava">W</span><span class="mtitle">WorkBuddy <span class="gdot"></span> explainer-video</span></div>
+        <div class="mleft"><span class="ava">W</span><span class="mtitle" id="mtitleC">WorkBuddy <span class="gdot"></span></span></div>
         <span class="mtag">界面示意</span>
       </div>
       <div class="linkBar" id="linkBar">
@@ -676,6 +676,20 @@ function applyContent(){
   if(tag) document.querySelectorAll(".dockTag").forEach(el=>el.textContent=tag);
   const ptag=cv(r.promptTag, "");
   if(ptag) setTxt("#promptRow .promptTag", ptag);
+  // 场景 B/C 顶栏技能名跟随 content.json（promptTag / dockTag），换题无需手改 HTML
+  {
+    const sk = String(ptag || tag || "").replace(/^\/+/, "").trim();
+    if (sk) {
+      const setSkillTitle = (id, suffix) => {
+        const el = $(id); if (!el) return;
+        el.textContent = "WorkBuddy ";
+        const dot = document.createElement("span"); dot.className = "gdot"; el.appendChild(dot);
+        el.appendChild(document.createTextNode(" " + sk + suffix));
+      };
+      setSkillTitle("mtitleB", " 已接入");
+      setSkillTitle("mtitleC", "");
+    }
+  }
 }
 
 /* ---------- main seek ---------- */
