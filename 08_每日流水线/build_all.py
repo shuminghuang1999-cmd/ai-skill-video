@@ -13,12 +13,13 @@
   每日产出/<date>/                       全部成品与素材脚本归档
 
 用法：
-  python 08_每日流水线/build_all.py [--date 2026-12-22] [--skip-tts] [--skip-cover]
+  python 08_每日流水线/build_all.py [--date 2026-12-22] [--skip-tts] [--skip-cover] [--cover-backend codex|pillow]
 """
 import argparse, datetime, json, os, shutil, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# 解释器优先级：环境变量 MINO_PY / VOICE_PYTHON → 当前解释器
 PY = os.environ.get("MINO_PY") or os.environ.get("VOICE_PYTHON") or sys.executable
 PIPE = ROOT / "08_每日流水线"
 
@@ -40,6 +41,7 @@ def main():
     ap.add_argument("--date", default=datetime.date.today().isoformat())
     ap.add_argument("--skip-tts", action="store_true", help="跳过配音（复用 03_配音/lines 里已有 wav，仅调了文案时用）")
     ap.add_argument("--skip-cover", action="store_true")
+    ap.add_argument("--cover-backend", choices=["codex", "pillow"], default="codex", help="封面默认交 Codex；pillow 为降级备用")
     a = ap.parse_args()
     date = a.date
 
@@ -55,8 +57,23 @@ def main():
         for k in ("id", "scene", "tts", "beats"):
             if k not in l:
                 raise SystemExit(f"script.json 行 {l.get('id')} 缺少字段 {k}")
-    json.loads(content_p.read_text(encoding="utf-8-sig"))
+    content = json.loads(content_p.read_text(encoding="utf-8-sig"))
     json.loads(cover_p.read_text(encoding="utf-8-sig"))
+    # 色系 / 动效：未指定则按日期自动轮换（只化色系与动效，不改场景逻辑）
+    try:
+        ordinal = datetime.date.fromisoformat(date).toordinal()
+    except Exception:
+        ordinal = datetime.date.today().toordinal()
+    themes = ["purple", "ocean", "emerald", "sunset", "rose", "ice"]
+    motions = ["default", "pulse", "glide", "kinetic"]
+    changed = False
+    if not content.get("theme"):
+        content["theme"] = themes[ordinal % len(themes)]; changed = True
+    if not content.get("motion"):
+        content["motion"] = motions[ordinal % len(motions)]; changed = True
+    if changed:
+        content_p.write_text(json.dumps(content, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"[build] theme={content.get('theme')} motion={content.get('motion')} date={date}")
 
     out_dir = ROOT / "每日产出" / date
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -96,29 +113,54 @@ def main():
                       "-crf", "17", "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.2", "-r", "30", "-g", "60", "-movflags", "+faststart",
                       "-c:a", "aac", "-b:a", "192k", "-shortest", str(mp4_voice)], log)
 
-    # 8) 封面（cover.json 里写了 base 就用当日底图，否则用 make_cover_ref.py 默认底图）
+    # 8) 封面：默认交给 Codex；失败才降级 make_cover_ref.py（Pillow）
     cover = ROOT / "06_封面" / "封面_同款霓虹_1080x1440.png"
+    cover_backend = "沿用已有封面（未重出）"
     if not a.skip_cover:
         cdata = json.loads(cover_p.read_text(encoding="utf-8-sig"))
-        cmd = [PY, str(ROOT / "06_封面" / "make_cover_ref.py"), "--cover", str(cover_p), "--out", str(cover)]
-        if cdata.get("base"):
-            bp = Path(cdata["base"])
-            bp = bp if bp.is_absolute() else (ROOT / "06_封面" / bp)
-            if bp.exists():
-                cmd += ["--base", str(bp)]
-            else:
-                print(f"[build] warn: cover.json base 不存在，改用默认底图：{bp}")
-        run("生成封面", cmd, log)
+        used_codex = False
+        if a.cover_backend == "codex":
+            try:
+                run("生成封面（Codex）", [PY, str(PIPE / "make_cover_codex.py"), "--date", date, "--cover", str(cover_p), "--out", str(cover)], log, timeout=1500)
+                used_codex = True
+                cover_backend = "codex"
+            except Exception as e:
+                log.write(f"\n[cover] Codex 封面失败，降级 make_cover_ref.py：{str(e)[:400]}\n")
+                log.flush()
+                print("[build] warn: Codex 封面失败，降级 Pillow 备用方案", flush=True)
+        if not used_codex:
+            cmd = [PY, str(ROOT / "06_封面" / "make_cover_ref.py"), "--cover", str(cover_p), "--out", str(cover)]
+            if cdata.get("base"):
+                bp = Path(cdata["base"])
+                bp = bp if bp.is_absolute() else (ROOT / "06_封面" / bp)
+                if bp.exists():
+                    cmd += ["--base", str(bp)]
+                else:
+                    print(f"[build] warn: cover.json base 不存在，改用默认底图：{bp}")
+            run("生成封面（Pillow 备用）", cmd, log)
+            cover_backend = "pillow-fallback"
 
     # 9) 归档
     arch = [mp4, mp4_voice, cover, ROOT / "07_发布文案" / "发布文案.md", script_p, content_p, cover_p,
-            ROOT / "03_配音" / "timeline.json", ROOT / "03_配音" / "字幕.srt"]
+            ROOT / "03_配音" / "timeline.json", ROOT / "03_配音" / "字幕.srt",
+            ROOT / "06_封面" / f"codex_cover_prompt_{date}.txt", ROOT / "06_封面" / f"封面_{date}_1080x1440.png"]
     for f in arch:
         if f.exists():
             shutil.copy2(f, out_dir / f.name)
+    # 画中画素材一并入库
+    pip = content.get("pip") if isinstance(content, dict) else None
+    if isinstance(pip, dict) and pip.get("src"):
+        psrc = ROOT / "04_画面" / pip["src"]
+        if psrc.exists():
+            pdst = out_dir / "pips"
+            pdst.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(psrc, pdst / psrc.name)
     tl = json.loads((ROOT / "03_配音" / "timeline.json").read_text(encoding="utf-8"))
+    pip = content.get("pip") if isinstance(content, dict) else None
     rep = [f"# 每日产出 · {date}", "", f"- 标题：{script.get('title', '')}", f"- 时长：{tl['duration']}s（{tl['fps']}fps，1080×1920）",
-           f"- 成片（含配乐）：{mp4.name}", f"- 成片（纯人声）：{mp4_voice.name}", f"- 封面：{cover.name}",
+           f"- 成片（含配乐）：{mp4.name}", f"- 成片（纯人声）：{mp4_voice.name}", f"- 封面：{cover.name}（{cover_backend}）",
+           f"- 色系 / 动效：{content.get('theme')} / {content.get('motion')}",
+           f"- 画中画：{(pip or {}).get('label') or '无'}" + (f"（{pip.get('src')}）" if isinstance(pip, dict) and pip.get('src') else ""),
            f"- 发布文案：发布文案.md", "", "## 场次时间线"]
     for l in tl["lines"]:
         rep.append(f"- {l['scene']}  {l['start']:.2f}s → {l['end']:.2f}s")

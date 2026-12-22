@@ -5,7 +5,7 @@
 <title>AI 技能同款口播 · 1080x1920</title>
 <style>
 @font-face{font-family:"NSSC";src:url("file:///C:/Windows/Fonts/NotoSansSC-VF.ttf") format("truetype");font-weight:100 900;font-style:normal;}
-:root{--accent:#FFE04A;}
+:root{--accent:#FFE04A;--glowB:rgba(86,120,255,.42);--cta1:#FFD84A;--cta2:#FF9B5C;--cta3:#FF6FA5;}
 *{box-sizing:border-box;-webkit-font-smoothing:antialiased;}
 html,body{margin:0;padding:0;background:#000;overflow:hidden;}
 #stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#05060a;
@@ -15,7 +15,7 @@ html,body{margin:0;padding:0;background:#000;overflow:hidden;}
   background:radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 34%, transparent) 0%, transparent 66%);
   filter:blur(10px);opacity:.55;}
 #glowB{position:absolute;right:-320px;top:760px;width:980px;height:980px;border-radius:50%;
-  background:radial-gradient(circle at 50% 50%, rgba(86,120,255,.42) 0%, transparent 66%);filter:blur(12px);opacity:.5;}
+  background:radial-gradient(circle at 50% 50%, var(--glowB, rgba(86,120,255,.42)) 0%, transparent 66%);filter:blur(12px);opacity:.5;}
 #grid{position:absolute;inset:0;
   background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
   background-size:72px 72px;
@@ -166,7 +166,7 @@ html,body{margin:0;padding:0;background:#000;overflow:hidden;}
 /* ---------- scene E ---------- */
 .ctaWrap{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:8px;}
 .ctaKicker{font-size:36px;font-weight:800;color:rgba(255,255,255,.78);letter-spacing:2px;}
-.ctaKey{font-size:168px;font-weight:900;line-height:1.12;letter-spacing:2px;background:linear-gradient(96deg,#FFD84A 0%,#FF9B5C 60%,#FF6FA5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;margin:4px 0 6px;filter:drop-shadow(0 14px 40px rgba(255,180,60,.25));}
+.ctaKey{font-size:168px;font-weight:900;line-height:1.12;letter-spacing:2px;background:linear-gradient(96deg,var(--cta1,#FFD84A) 0%,var(--cta2,#FF9B5C) 60%,var(--cta3,#FF6FA5) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;margin:4px 0 6px;filter:drop-shadow(0 14px 40px rgba(255,180,60,.25));}
 .ctaSub{font-size:34px;font-weight:700;color:rgba(255,255,255,.86);margin-bottom:34px;}
 .packCard{display:flex;gap:18px;width:100%;margin-bottom:24px;}
 .packItem{flex:1;display:flex;gap:16px;align-items:center;text-align:left;border-radius:26px;padding:30px 26px;background:rgba(255,255,255,.055);border:1.5px solid rgba(255,255,255,.11);opacity:0;will-change:transform,opacity;}
@@ -178,6 +178,15 @@ html,body{margin:0;padding:0;background:#000;overflow:hidden;}
 .cmtInput{flex:1;font-size:30px;font-weight:600;color:rgba(255,255,255,.38);white-space:nowrap;}
 .cmtInput b{color:#fff;font-weight:800;}
 .cmtSend{flex:none;font-size:27px;font-weight:800;padding:11px 26px;border-radius:15px;background:var(--accent);color:#1a0d02;}
+
+/* ---------- picture-in-picture 演示画面 ---------- */
+#pipBox{position:absolute;z-index:40;border-radius:20px;overflow:hidden;background:#080a12;border:2px solid rgba(255,255,255,.26);
+  box-shadow:0 28px 74px rgba(0,0,0,.68),0 0 0 1px rgba(0,0,0,.45),0 0 46px color-mix(in srgb,var(--accent) 24%,transparent);
+  opacity:0;will-change:transform,opacity;display:none;pointer-events:none;}
+#pipBox .pipView{position:absolute;inset:0;background-repeat:no-repeat;background-position:0 0;}
+#pipBox .pipTag{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800;color:#fff;
+  background:rgba(6,8,16,.74);border:1px solid rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;}
+#pipBox .pipTag i{width:9px;height:9px;border-radius:50%;background:#FF5C6C;box-shadow:0 0 10px #FF5C6C;display:block;flex:none;}
 </style>
 </head>
 <body>
@@ -333,7 +342,9 @@ html,body{margin:0;padding:0;background:#000;overflow:hidden;}
     </div>
   </div>
 
-  <div id="handle">Mino（AI养成版）· 每天拆一个 AI 技能</div>
+  <div id="pipBox"><div class="pipView" id="pipView"></div><div class="pipTag"><i id="pipDot"></i><span id="pipLabel"></span></div></div>
+
+  <div id="handle">Mino（AI养成版）· 每天拆一个 AI 热点</div>
   <div id="progTrack"><div id="progFill"></div></div>
 </div>
 
@@ -364,8 +375,36 @@ function beat(id,i){return lineById(id).beats[i];}
 function lineSpan(id){const l=lineById(id);return [l.start,l.end];}
 
 /* ---------- caption ---------- */
-const ACCENT={hook:"#FFE04A",research:"#3DF2C8",teardown:"#FF9E63",install:"#A593FF",cta:"#FFD84A"};
-const ACCENT2={hook:"#FFB43D",research:"#5BC8FF",teardown:"#FF6E8E",install:"#5BD7FF",cta:"#FF8A5B"};
+/* ---------- 色系（content.json 的 theme 字段；每日轮换） ---------- */
+const THEMES={
+  purple:{name:"霓虹紫",accent:{hook:"#FFE04A",research:"#3DF2C8",teardown:"#FF9E63",install:"#A593FF",cta:"#FFD84A"},
+    accent2:{hook:"#FFB43D",research:"#5BC8FF",teardown:"#FF6E8E",install:"#5BD7FF",cta:"#FF8A5B"},
+    glowB:"rgba(86,120,255,.42)",cta:["#FFD84A","#FF9B5C","#FF6FA5"]},
+  ocean:{name:"深海蓝",accent:{hook:"#7CE7FF",research:"#53F2D0",teardown:"#9FB4FF",install:"#5CC8FF",cta:"#7CE7FF"},
+    accent2:{hook:"#4FA8FF",research:"#3ED9FF",teardown:"#C0B0FF",install:"#7CF7B0",cta:"#58A6FF"},
+    glowB:"rgba(56,160,255,.42)",cta:["#9EF0FF","#6AA8FF","#B08CFF"]},
+  emerald:{name:"电子绿",accent:{hook:"#B8FF6A",research:"#52F5B8",teardown:"#D8F26B",install:"#62F2D0",cta:"#B8FF6A"},
+    accent2:{hook:"#3DE0A0",research:"#6CF0FF",teardown:"#FFE066",install:"#9BFF8A",cta:"#5FE3C0"},
+    glowB:"rgba(40,200,160,.34)",cta:["#C8FF8A","#52F5B8","#9BFF8A"]},
+  sunset:{name:"落日橙",accent:{hook:"#FFB24A",research:"#FF8A5B",teardown:"#FF6FA5",install:"#FFC46B",cta:"#FFB24A"},
+    accent2:{hook:"#FF8F3D",research:"#FFD1A0",teardown:"#FF9BD0",install:"#FFDD7A",cta:"#FF7A59"},
+    glowB:"rgba(255,110,80,.34)",cta:["#FFD84A","#FF8E5C","#FF6FA5"]},
+  rose:{name:"莓果粉",accent:{hook:"#FF9FCA",research:"#FFC46B",teardown:"#FF7EB0",install:"#D3B4FF",cta:"#FF9FCA"},
+    accent2:{hook:"#FF6FA5",research:"#FFD1A8",teardown:"#FF9CCB",install:"#A8B6FF",cta:"#FF7CB8"},
+    glowB:"rgba(255,90,160,.32)",cta:["#FFD0E2","#FF9FCA","#C9A8FF"]},
+  ice:{name:"冰川青",accent:{hook:"#9EF0FF",research:"#7BF7DD",teardown:"#A7C4FF",install:"#A9F0FF",cta:"#9EF0FF"},
+    accent2:{hook:"#6FCBFF",research:"#5EEAD4",teardown:"#C0B4FF",install:"#8EE9FF",cta:"#7CC7FF"},
+    glowB:"rgba(80,200,255,.38)",cta:["#D6FBFF","#9EF0FF","#B7C7FF"]}
+};
+/* ---------- 动效（content.json 的 motion 字段；只调运动幅度/节奏，不改场景逻辑） ---------- */
+const MOTIONS={
+  default:{enterY:46,exitY:36,enterScale:.028,capY:34,capOut:20,capScale:.015,capBlur:8,capBlurOut:4,chipAmp:5,chipAmp2:8,glowAmp:60,glowAmpY:50,glowSpeed:.35,glowSpeedY:.27,breathe:0},
+  pulse:{enterY:30,exitY:28,enterScale:.048,capY:24,capOut:16,capScale:.028,capBlur:6,capBlurOut:3,chipAmp:9,chipAmp2:12,glowAmp:86,glowAmpY:66,glowSpeed:.55,glowSpeedY:.42,breathe:.005},
+  glide:{enterY:64,exitY:48,enterScale:.016,capY:46,capOut:26,capScale:.010,capBlur:11,capBlurOut:5,chipAmp:10,chipAmp2:13,glowAmp:48,glowAmpY:40,glowSpeed:.22,glowSpeedY:.18,breathe:0},
+  kinetic:{enterY:22,exitY:26,enterScale:.06,capY:18,capOut:14,capScale:.022,capBlur:5,capBlurOut:3,chipAmp:7,chipAmp2:10,glowAmp:92,glowAmpY:70,glowSpeed:.72,glowSpeedY:.5,breathe:.007}
+};
+const THEME=THEMES[C.theme]||THEMES.purple;
+const MOT=MOTIONS[C.motion]||MOTIONS.default;
 const SIZES=[[11,100],[15,88],[19,80],[25,72],[999,64]];
 let curBeatIdx=-1;
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
@@ -392,8 +431,8 @@ function updateCaptions(t){
   const tout=1-seg(t,b.end-0.16,b.end);
   const p=eOut(tin);
   el.style.opacity=(p*tout).toFixed(3);
-  el.style.transform=`translateY(${((1-p)*34 - (1-tout)*-20).toFixed(2)}px) scale(${(0.985+0.015*p).toFixed(4)})`;
-  el.style.filter=`blur(${((1-p)*8+(1-tout)*4).toFixed(2)}px)`;
+  el.style.transform=`translateY(${((1-p)*MOT.capY + (1-tout)*MOT.capOut).toFixed(2)}px) scale(${(1-MOT.capScale+MOT.capScale*p).toFixed(4)})`;
+  el.style.filter=`blur(${((1-p)*MOT.capBlur+(1-tout)*MOT.capBlurOut).toFixed(2)}px)`;
 }
 
 /* ---------- scenes ---------- */
@@ -439,8 +478,8 @@ function animHook(t,span){
     const c=CHIPS[i];
     const inA=eOut(seg(t,s0+0.15+i*0.05,s0+0.65+i*0.05));
     const suck=seg(t,suckFrom+i*0.07,suckFrom+0.62+i*0.07);
-    const x=c.x+ (cx-c.x)*suck + Math.sin(t*0.8+i)*5;
-    const y=c.y+ (cy-c.y)*suck + Math.sin(t*1.1+i*1.3)*8;
+    const x=c.x+ (cx-c.x)*suck + Math.sin(t*0.8+i)*MOT.chipAmp;
+    const y=c.y+ (cy-c.y)*suck + Math.sin(t*1.1+i*1.3)*MOT.chipAmp2;
     el.style.opacity=(inA*(1-suck)).toFixed(3);
     el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${c.r}deg) scale(${((0.86+0.14*inA)*(1-0.55*suck)).toFixed(3)})`;
   });
@@ -586,8 +625,8 @@ function animCta(t){
 function applyContent(){
   const h=C.hook||{};
   if(C.topPill) $("topPill").textContent=C.topPill;
-  if(h.repoPath) $("hookRepoPath").textContent="GitHub · "+h.repoPath;
-  if(h.trend) $("repoTrend").textContent=h.trend;
+  if(h.repoPath!==undefined || h.kicker!==undefined) $("hookRepoPath").textContent=cv(h.kicker,"GitHub · ")+cv(h.repoPath,"");
+  if(h.trend!==undefined){ const el=$("repoTrend"); if(h.trend){ el.textContent=h.trend; el.style.display=""; } else { el.style.display="none"; } }
   if(h.titleA!==undefined||h.titleB!==undefined){
     $("hookTitle").innerHTML=esc(cv(h.titleA,"Agent"))+"<span>"+esc(cv(h.titleB,"Reach"))+"</span>";
   }
@@ -646,6 +685,7 @@ function applyContent(){
   if(td.dock) setTxt("#mockC .dockText", td.dock);
 
   const ins=C.install||{};
+  if(ins.head) setTxt("#mockD .mhead .mtitle", ins.head);
   if(ins.progress) $("tpLabel").textContent=ins.progress;
   if(ins.done) $("termDone").innerHTML='<span class="tick">✓</span>'+esc(ins.done);
   if(ins.benefits){
@@ -659,6 +699,7 @@ function applyContent(){
   if(ins.dock) setTxt("#mockD .dockText", ins.dock);
 
   const ct=C.cta||{};
+  if(ct.head) setTxt("#mockE .mhead .mtitle", ct.head);
   if(ct.kicker) setTxt("#mockE .ctaKicker", ct.kicker);
   if(ct.key) $("ctaKey").textContent=ct.key;
   if(ct.sub) setTxt("#mockE .ctaSub", ct.sub);
@@ -692,6 +733,41 @@ function applyContent(){
   }
 }
 
+/* ---------- 画中画演示（content.json 的 pip：雪碧图逐帧动画，仅在指定 scene+beat 显示） ---------- */
+let PIP=null;
+function initPip(){
+  const p=C.pip; if(!p||!p.src) return;
+  const box=$("pipBox"), view=$("pipView");
+  const w=p.w||420, h=p.h||232, cols=p.cols||1, rows=p.rows||1;
+  box.style.width=w+"px"; box.style.height=h+"px";
+  box.style.left=cv(p.x,560)+"px"; box.style.top=cv(p.y,1250)+"px";
+  box.style.display="block";
+  view.style.width=w+"px"; view.style.height=h+"px";
+  view.style.backgroundImage=`url("${p.src}")`;
+  view.style.backgroundSize=`${w*cols}px ${h*rows}px`;
+  $("pipLabel").textContent=cv(p.label,"演示画面");
+  PIP={...p,w,h,cols,rows,frames:cols*rows,ready:false};
+  const probe=new Image(); probe.onload=()=>{PIP.ready=true;}; probe.onerror=()=>{PIP.ready=false;}; probe.src=p.src;
+}
+const SCENE_LINE={hook:"L1",research:"L2",teardown:"L3",install:"L4",cta:"L5"};
+function updatePip(t,active){
+  if(!PIP) return;
+  const box=$("pipBox"); if(!box) return;
+  if(!PIP.ready || active!==PIP.scene){ box.style.opacity=0; return; }
+  const l=lineById(PIP.line||SCENE_LINE[PIP.scene]); if(!l) return;
+  const bt=l.beats[PIP.beat??0]; if(!bt){ box.style.opacity=0; return; }
+  const st=bt.start+(PIP.offset||0), dur=PIP.show||Math.min(2.8,bt.end-bt.start);
+  if(t<st || t>st+dur){ box.style.opacity=0; return; }
+  const p=seg(t,st,st+0.34), out=1-seg(t,st+dur-0.24,st+dur), e=eOut(p);
+  box.style.opacity=(e*out).toFixed(3);
+  box.style.transform=`translateY(${((1-e)*20).toFixed(2)}px) scale(${(0.92+0.08*eBack(p)).toFixed(3)}) rotate(${cv(PIP.rotate,-1.5)}deg)`;
+  const fps=PIP.fps||12;
+  const fi=((Math.floor(Math.max(0,t-st)*fps)%PIP.frames)+PIP.frames)%PIP.frames;
+  const col=fi%PIP.cols, row=Math.floor(fi/PIP.cols);
+  $("pipView").style.backgroundPosition=`${-col*PIP.w}px ${-row*PIP.h}px`;
+  $("pipDot").style.opacity=(Math.floor(t*2.5)%2===0)?"1":".22";
+}
+
 /* ---------- main seek ---------- */
 window.seek=function(t){
   if(!TL_) return;
@@ -700,10 +776,14 @@ window.seek=function(t){
   // active scene determines accent
   let active=SCENES[0];
   for(const s of SCENES){const sp=sceneSpan(s); if(t>=sp[0]-0.25){active=s;}}
-  document.documentElement.style.setProperty("--accent",ACCENT[active]);
-  document.documentElement.style.setProperty("--accent2",ACCENT2[active]);
+  document.documentElement.style.setProperty("--accent",THEME.accent[active]);
+  document.documentElement.style.setProperty("--accent2",THEME.accent2[active]);
+  document.documentElement.style.setProperty("--glowB",THEME.glowB);
+  document.documentElement.style.setProperty("--cta1",THEME.cta[0]);
+  document.documentElement.style.setProperty("--cta2",THEME.cta[1]);
+  document.documentElement.style.setProperty("--cta3",THEME.cta[2]);
   // glows slowly move
-  const gx=60*Math.sin(t*0.35), gy=50*Math.cos(t*0.27);
+  const gx=MOT.glowAmp*Math.sin(t*MOT.glowSpeed), gy=MOT.glowAmpY*Math.cos(t*MOT.glowSpeedY);
   $("glowA").style.transform=`translate(${gx}px,${gy}px)`;
   $("glowB").style.transform=`translate(${-gx*0.8}px,${-gy*0.7}px)`;
   // scenes
@@ -713,7 +793,8 @@ window.seek=function(t){
     const outP=si===SCENES.length-1?0:seg(t,b-0.02,b+0.24);
     const vis=inP*(1-outP);
     el.style.opacity=vis.toFixed(3);
-    el.style.transform=`translateY(${((1-inP)*46 - outP*36).toFixed(2)}px) scale(${(0.972+0.028*inP).toFixed(4)})`;
+    const breathe=MOT.breathe?1+MOT.breathe*Math.sin(t*2.1+si):1;
+    el.style.transform=`translateY(${((1-inP)*MOT.enterY - outP*MOT.exitY).toFixed(2)}px) scale(${((1-MOT.enterScale+MOT.enterScale*inP)*breathe).toFixed(4)})`;
     el.style.pointerEvents=vis>0.5?"auto":"none";
     if(vis<=0.001) return;
     if(s==="hook") animHook(t,[a,b]);
@@ -722,11 +803,13 @@ window.seek=function(t){
     else if(s==="install") animInstall(t);
     else if(s==="cta") animCta(t);
   });
+  updatePip(t,active);
   updateCaptions(t);
 };
 
 applyContent();
 initChips();
+initPip();
 window.seek(0);
 </script>
 </body>

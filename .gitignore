@@ -33,3 +33,9 @@ __pycache__/
 *.pyc
 node_modules/
 .DS_Store
+
+# ---- 本轮新增产物 ----
+06_封面/codex_cover_*
+06_封面/*.prev.png
+04_画面/pips/
+08_每日流水线/_pip_preview/

@@ -1,25 +1,30 @@
 # ai-skill-video
 
-一个 WorkBuddy / Claude Code / Codex 用的 **Skill**（也是可独立运行的模板工程）：每天把最火的 AI 技能做成一条 45~55 秒的竖屏口播视频——本人音色克隆配音、1080×1920 逐帧 HTML 动画、124 BPM 电子配乐、本人照片参考的紫色霓虹 3D 封面，外加视频号 / 小红书 / 抖音三平台发布文案。
+一个 WorkBuddy / Claude Code / Codex 用的 **Skill**（也是可独立运行的模板工程）：每天把最火的 AI 技能或热点做成一条 45~55 秒的竖屏口播视频——本人音色克隆配音、1080×1920 逐帧 HTML 动画（结构固定、色系与动效轮换、可带演示画中画）、124 BPM 电子配乐、Codex 按主题设计的紫色霓虹 3D 封面（本人照片人物），外加视频号 / 小红书 / 抖音三平台发布文案。
 
 ## 产出
 
 | 产物 | 规格 |
 |---|---|
-| 成片（带配乐） | 1080×1920 · 30fps · H.264 + AAC · 约 50 秒 · 5 个场景（钩子 / 找选题 / 拆爆款 / 安装 / CTA） |
+| 成片（带配乐） | 1080×1920 · 30fps · H.264 + AAC · 约 50 秒 · 5 个场景（钩子 / 找角度 / 拆解演示 / 落地 / CTA） |
 | 成片（纯人声） | 同画面，无配乐，留给剪辑自配音乐 |
-| 封面 | 1080×1440（3:4）· 紫色霓虹 3D 插画风 · 底部大字 + 胶囊副标 |
+| 封面 | 1080×1440（3:4）· 紫色霓虹 3D 插画风 · 本人照片人物 · 标题由 Codex 设计排版 · 构图随主题变化 |
 | 发布文案 | 视频号短标题 3 版 + 描述 + 话题；小红书标题 3 版 + 正文 + 标签；抖音短文案 |
-| 归档 | `每日产出/<日期>/`：成片两版、封面、文案、脚本 / 画面 / 封面 JSON、字幕、时间线、build.log |
+| 归档 | `每日产出/<日期>/`：成片两版、封面、文案、脚本 / 画面 / 封面 JSON、字幕、时间线、画中画素材、封面 prompt、日报、build.log |
 
 ## 流水线
 
 ```
-选题调研            写 3 份 JSON            一键产出                        发布
-Agent Reach  →  script.json / content.json  →  克隆配音 → 时间线 → BGM →   →  三平台文案
-B 站 / YouTube    cover.json（本人照片底图）    逐帧渲染 → 成片两版 → 封面      发布前自检
-GitHub / HN
+选题调研                  写 3 份 JSON                  一键产出                              发布
+GitHub + Hacker News  →  script.json（5 句口播）   →  克隆配音 → 时间线 → BGM → 逐帧渲染 →   →  三平台文案
+（保留为主）              content.json（文案 +         成片两版 → Codex 封面（失败降级）→        发布前自检
++ Agent Reach 扩面         theme/motion + pip）       归档
+B 站 / YouTube / 小红书    cover.json（文字 + scene）
 ```
+
+- **画面标准化逻辑不变**：五个场景与动画触发点固定，每期只换色系 `theme`（6 套）与动效 `motion`（4 套），`build_all.py` 未指定时按日期自动轮换；
+- **画中画演示**：本期内容有实际动态输出时，从官方演示 / 实测片段截 3~4 秒做成雪碧图，`content.json` 写 `pip`，按帧循环播放（动画不是静帧）；
+- **封面交给 Codex**：风格固定（紫色霓虹 3D + 本人照片人物），构图 / 道具 / 标题字体随 `cover.json` 的 `scene` 由 Codex 重新设计；`make_cover_ref.py`（Pillow 叠字）仅作降级。
 
 ## 安装
 
@@ -36,29 +41,35 @@ cp 06_封面/cover.example.json 06_封面/cover.json
 - **Python 3.10+**：`pip install -r requirements.txt`（`torch` CPU 版即可；Apple Silicon / NVIDIA 按需）
 - **ffmpeg / ffprobe** 在 PATH
 - **Node 18+** 与 Playwright：`npm i playwright && npx playwright install chromium`（或在环境变量 `PLAYWRIGHT_PATH` 指向已有模块）
-- **中文字体**：Noto Sans SC Bold（或用 `COVER_FONT` 指定任意中文粗体 .otf/.ttc）
-- **Agent Reach（可选，用于每日调研）**：`uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip && agent-reach setup`
+- **中文字体**：仅 Pillow 降级封面需要（`COVER_FONT` 指定任意中文粗体 .otf/.ttc）
+- **Agent Reach（可选，用于调研扩面）**：`uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip && agent-reach setup`；小红书另需 `agent-reach add xiaohongshu` + `agent-reach login xiaohongshu`
+- **Codex CLI（封面默认后端）**：装 Codex 桌面版并登录，或设置 `CODEX_BIN`；没有也能跑（自动降级 Pillow 并注明）
 - **Qwen3-TTS 模型**：`Qwen/Qwen3-TTS-12Hz-0.6B-Base`（约 2.4G），用环境变量 `QWEN_TTS_MODEL_PATH` 指定本地目录或模型 id
 
 ## 你需要提供的三样个人素材（仓库里没有）
 
 1. **本人声音**：`00_声纹档案/ref.wav` + 逐字稿 `00_声纹档案/ref.txt`（10~30 秒，单人干净人声）
-2. **本人照片**：`06_封面/素材/portrait_ref.jpg`（清晰正脸，用来生成封面人物）
+2. **本人照片**：`06_封面/素材/portrait_ref.jpg`（清晰正脸，封面人物原型；可选再放 `参考封面.jpg` 作风格锚点）
 3. **账号信息**：编辑 `00_账号与偏好.md`（账号名、签名、关注条、口吻）
 
 ## 使用
 
-作为 Skill：把本目录放到 `~/.workbuddy/skills/`（或对应 Agent 的 skills 目录），对话里说「做一条今天的 AI 技能视频」即可；`SKILL.md` 有完整流程。
+作为 Skill：把本目录放到 `~/.workbuddy/skills/`（或对应 Agent 的 skills 目录），对话里说「做一条今天的 AI 技能 / 热点视频」即可；`SKILL.md` 有完整流程。
 
 手动跑：
 
 ```bash
-python 08_每日流水线/fetch_trends.py                              # 1. 每日选题候选
+python 08_每日流水线/fetch_trends.py                              # 1. 每日选题候选（双源）
 node 08_每日流水线/render_video.mjs --times 5,16,28,38,47         # 2. 预览 5 个场景版式
-python 08_每日流水线/build_all.py --date 2026-12-23                # 3. 配音 + 渲染 + 封面 + 归档
+python 08_每日流水线/build_all.py --date 2026-12-23                # 3. 配音 + 渲染 + Codex 封面 + 归档
+python 08_每日流水线/build_all.py --date 2026-12-23 --skip-tts     # 只改画面 / 封面时复用已有配音
+python 08_每日流水线/make_pip_sprite.py --video demo.mp4 --out 04_画面/pips/demo.jpg \
+  --start 5.2 --duration 4 --fps 12 --cols 8 --rows 6 --w 420 --h 232   # 做演示画中画雪碧图
 ```
 
-封面人物**必须用本人照片生成**：先让 ImageGen 以 `portrait_ref.jpg`（图 1）和 `封面底图_霓虹紫.jpg`（图 2）生成当日无文字 3:4 底图，再把路径写进 `cover.json` 的 `base`；提示词模板在 `06_封面/封面底图提示词.md`。
+- **色系与动效**：`content.json` 的 `theme` / `motion` 留空自动按日期轮换，详见 `04_画面/视觉主题与动效.md`；
+- **画中画**：`content.json` 的 `pip` 字段（`src / cols / rows / fps / label / scene / beat / offset / show / x / y / w / h / rotate`），没有动态素材就不配；
+- **封面**：`cover.json` 写 `small / big / pill / scene`，Codex 按 `scene` 重设计构图与标题；风格固定、人物一律本人照片，详见 `06_封面/封面底图提示词.md`。
 
 ## 目录
 
@@ -69,12 +80,15 @@ README.md
 00_声纹档案/               放 ref.wav + ref.txt（git 忽略）
 02_脚本/                   script.example.json → script.json（5 句口播 + 字幕 beats）
 03_配音/                   lines/（克隆配音）、narration.wav、bgm.wav、timeline.json、字幕.srt
-04_画面/                   index.html（数据驱动动画页）、content.example.json → content.json
+04_画面/                   index.html（数据驱动动画页，含色系/动效/画中画）、
+                           content.example.json → content.json、视觉主题与动效.md、pips/（画中画雪碧图）
 05_成片/                   带配乐 / 纯人声成片
-06_封面/                   cover.example.json → cover.json、make_cover_ref.py、封面底图提示词.md、素材/
+06_封面/                   cover.example.json → cover.json、make_cover_codex.py、make_cover_ref.py、
+                           封面底图提示词.md、素材/
 07_发布文案/               发布文案.example.md → 发布文案.md
-08_每日流水线/             fetch_trends.py、build_all.py、tts_clone.py、assemble_audio.py、
-                           make_bgm.py、write_content_js.py、render_video.mjs、每日任务说明.md
+08_每日流水线/             fetch_trends.py、build_all.py、make_cover_codex.py、make_pip_sprite.py、
+                           tts_clone.py、assemble_audio.py、make_bgm.py、write_content_js.py、
+                           render_video.mjs、每日任务说明.md
 每日调研/                   <日期>_候选.md
 每日产出/                   <日期>/ 归档
 ```
@@ -83,13 +97,14 @@ README.md
 
 - **换口播骨架 / 字幕规则**：改 `02_脚本/script.json` 的 5 句 tts 与 beats（规则见 `08_每日流水线/每日任务说明.md`）
 - **换画面字段 / 文案**：改 `04_画面/content.json`（页面 `index.html` 读取 `content.js` 自动填充）
-- **换封面标题**：改 `06_封面/cover.json`（`small` / `big` / `pill` / `base`）
+- **换色系 / 动效**：改 `content.json` 的 `theme` / `motion`，或调 `index.html` 里的 `THEMES` / `MOTIONS`
+- **换封面标题 / 构图**：改 `06_封面/cover.json`（`small` / `big` / `pill` / `scene`）
 - **换配乐**：改 `08_每日流水线/make_bgm.py` 的 `BPM` 与和弦进行后重跑
-- **换调研关键词**：改 `08_每日流水线/fetch_trends.py` 顶部的 `BILI_QUERIES` / `YT_QUERIES`
+- **换调研关键词**：改 `08_每日流水线/fetch_trends.py` 顶部的 `BILI_QUERIES` / `YT_QUERIES` / `XHS_QUERIES` 与 GitHub 查询词
 
 ## 合规与边界
 
-- 克隆音色仅用于**本人**声音，需本人授权；封面人物仅用**本人**照片做参考，不用明星 / 博主 / 他人照片。
+- 克隆音色仅用于**本人**声音，需本人授权；封面人物仅用**本人**照片做参考，不用明星 / 博主 / 他人照片；画中画只用官方公开演示或自己实测素材并注明来源。
 - 不伪造数据：仓库 Stars、License、热榜名次以仓库页当下为准；画面里标「示意」的内容不要当真实统计；成片文案里不写具体数字时要标 `[需核验]`。
 - 发布文案不用绝对化用语（最 / 第一 / 唯一 / 100%），不导流站外，统一「评论区扣关键词」。
 - 生成式内容发布时请遵守平台规则，必要时勾选「AI 生成」声明。
