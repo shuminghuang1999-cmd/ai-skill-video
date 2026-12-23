@@ -66,7 +66,8 @@
         "GitHub",
         "#C9C2FF"
       ]
-    ]
+    ],
+    "hideOrbit": true
   },
   "research": {
     "channels": [
@@ -200,35 +201,45 @@
   "pips": [
     {
       "src": "pips/styleA_sheet.jpg",
-      "cols": 11,
+      "cols": 8,
       "rows": 2,
       "fps": 12,
-      "label": "画风库样片 · 3D 对比风",
-      "scene": "research",
-      "beat": 1,
-      "offset": 0.45,
-      "show": 1.83,
-      "x": 270,
-      "y": 1220,
-      "w": 540,
-      "h": 298,
-      "rotate": -1.0
+      "label": "3D 室内",
+      "scene": "hook",
+      "beat": 3,
+      "offset": 0.36,
+      "show": 1.28,
+      "x": 394,
+      "y": 1262,
+      "w": 292,
+      "h": 164,
+      "rotate": 1.2,
+      "enter": "pop",
+      "exit": "shrink",
+      "inDur": 0.24,
+      "outDur": 0.2,
+      "fromX": 0,
+      "fromY": -220
     },
     {
       "src": "pips/hero_sheet.jpg",
       "cols": 7,
       "rows": 5,
-      "fps": 12,
+      "fps": 8,
       "label": "实际输出 · 3D 科普风",
       "scene": "teardown",
       "beat": 1,
       "offset": 0.15,
-      "show": 2.9,
+      "show": 4.3,
       "x": 330,
       "y": 1360,
       "w": 420,
       "h": 232,
-      "rotate": -1.2
+      "rotate": -1.2,
+      "enter": "zoom",
+      "exit": "zoom",
+      "inDur": 0.42,
+      "outDur": 0.34
     }
   ]
 }

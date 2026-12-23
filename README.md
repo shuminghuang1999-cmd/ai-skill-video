@@ -23,7 +23,7 @@ B 站 / YouTube / 小红书    cover.json（文字 + scene）
 ```
 
 - **画面标准化逻辑不变**：五个场景与动画触发点固定，每期只换色系 `theme`（6 套）与动效 `motion`（4 套），`build_all.py` 未指定时按日期自动轮换；
-- **画中画演示**：本期内容有实际动态输出时，从官方演示 / 实测片段截单一风格连续片段（约 1.8~3s）做成雪碧图，`content.json` 写 `pips` 数组——B 段讲功能/锁定画风时在界面底部空白带放“另一支样片”，C 段讲实际输出时放“本期主打片”，两段素材不重复；逐帧播放（动画不是静帧）；
+- **画中画演示**：本期内容有实际动态输出时，用 `make_pip_sprite.py` 截单一风格连续片段做成雪碧图，`content.json` 写 `pips` 数组——钩子段（`hook` beat 3）6 段不同画风短样片 3×2 拼贴、从不同方向闪入（`enter:"pop"` + `fromX/fromY`，`exit:"shrink"`，同时 `hook.hideOrbit: true`）；场景 C（`teardown` beat 1）主打片从中心放大再收缩回去（`enter/exit:"zoom"`）；场景 B 不放画中画；两处素材不重复、逐帧播放（动画不是静帧）；
 - **封面交给 Codex**：风格固定（紫色霓虹 3D + 本人照片人物），构图 / 道具 / 标题字体随 `cover.json` 的 `scene` 由 Codex 重新设计；`make_cover_ref.py`（Pillow 叠字）仅作降级。
 
 ## 安装
@@ -68,7 +68,7 @@ python 08_每日流水线/make_pip_sprite.py --video demo.mp4 --out 04_画面/pi
 ```
 
 - **色系与动效**：`content.json` 的 `theme` / `motion` 留空自动按日期轮换，详见 `04_画面/视觉主题与动效.md`；
-- **画中画**：`content.json` 的 `pips` 数组（每项 `src / cols / rows / fps / label / scene / beat / offset / show / x / y / w / h / rotate`；旧的单个 `pip` 仍兼容），位置/时机见 `04_画面/视觉主题与动效.md` §3；没有动态素材就不配；
+- **画中画**：`content.json` 的 `pips` 数组（每项 `src / cols / rows / fps / label / scene / beat / offset / show / x / y / w / h / rotate / enter / exit / fromX / fromY / inDur / outDur`；旧的单个 `pip` 仍兼容），位置/时机/动效见 `04_画面/视觉主题与动效.md` §3；没有动态素材就不配；
 - **封面**：`cover.json` 写 `small / big / pill / scene`，Codex 按 `scene` 重设计构图与标题；风格固定、人物一律本人照片，详见 `06_封面/封面底图提示词.md`。
 
 ## 目录

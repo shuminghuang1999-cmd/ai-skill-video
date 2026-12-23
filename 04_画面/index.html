@@ -447,7 +447,7 @@ const DEFAULT_CHIPS=[
   {t:"公众号",c:"#7CF7B0",x:150,y:910,r:-3},{t:"GitHub",c:"#C9C2FF",x:566,y:906,r:4}
 ];
 const PALETTE=["#FF5B5B","#3BF0E0","#FFD84A","#7CF7B0","#C9C2FF","#FF8A3D","#4DE3FF","#FF6E9C"];
-const CHIPS=DEFAULT_CHIPS.map((c,i)=>{
+const CHIPS=(C.hook&&C.hook.hideOrbit)?[]:DEFAULT_CHIPS.map((c,i)=>{
   const o=(C.hook&&C.hook.orbit&&C.hook.orbit[i])||[];
   return {...c, t:cv(o[0],c.t), c:cv(o[1],PALETTE[i%PALETTE.length])};
 });
@@ -767,9 +767,19 @@ function updatePip(t,active){
     const bt=l.beats[P.beat??0]; if(!bt){ box.style.opacity=0; continue; }
     const st=bt.start+(P.offset||0), dur=P.show||Math.min(2.8,bt.end-bt.start);
     if(t<st || t>st+dur){ box.style.opacity=0; continue; }
-    const p=seg(t,st,st+0.34), out=1-seg(t,st+dur-0.24,st+dur), e=eOut(p);
-    box.style.opacity=(e*out).toFixed(3);
-    box.style.transform=`translateY(${((1-e)*20).toFixed(2)}px) scale(${(0.92+0.08*eBack(p)).toFixed(3)}) rotate(${cv(P.rotate,-1.5)}deg)`;
+    const inD=P.inDur??(P.enter?0.26:0.34), outD=P.outDur??(P.exit?0.22:0.24);
+    const p=seg(t,st,st+inD), out=1-seg(t,st+dur-outD,st+dur), e=eOut(p);
+    const fast=(P.enter==="pop"||P.enter==="zoom");
+    const op=(fast?Math.min(1,p*1.35):e)*out;
+    let tx=0, ty=0, sc=1;
+    if(P.enter==="zoom"){ sc=0.22+0.78*eBack(p); }
+    else if(P.enter==="pop"){ sc=0.55+0.45*eBack(p); }
+    else { ty=(1-e)*20; sc=0.92+0.08*eBack(p); }
+    if(P.fromX||P.fromY){ tx=(P.fromX||0)*(1-e); ty=(P.fromY||0)*(1-e); }
+    if(P.exit==="zoom"){ sc*=(0.22+0.78*out); }
+    else if(P.exit==="shrink"){ sc*=(0.55+0.45*out); }
+    box.style.opacity=Math.max(0,Math.min(1,op)).toFixed(3);
+    box.style.transform=`translate(${tx.toFixed(2)}px,${ty.toFixed(2)}px) scale(${sc.toFixed(3)}) rotate(${cv(P.rotate,-1.5)}deg)`;
     const fps=P.fps||12;
     const fi=((Math.floor(Math.max(0,t-st)*fps)%P.frames)+P.frames)%P.frames;
     const col=fi%P.cols, row=Math.floor(fi/P.cols);
