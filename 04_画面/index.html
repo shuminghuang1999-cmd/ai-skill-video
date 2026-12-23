@@ -179,14 +179,14 @@ html,body{margin:0;padding:0;background:#000;overflow:hidden;}
 .cmtInput b{color:#fff;font-weight:800;}
 .cmtSend{flex:none;font-size:27px;font-weight:800;padding:11px 26px;border-radius:15px;background:var(--accent);color:#1a0d02;}
 
-/* ---------- picture-in-picture 演示画面 ---------- */
-#pipBox{position:absolute;z-index:40;border-radius:20px;overflow:hidden;background:#080a12;border:2px solid rgba(255,255,255,.26);
+/* ---------- picture-in-picture 演示画面（支持多段：content.json 的 pips 数组） ---------- */
+.pipBox{position:absolute;z-index:40;border-radius:20px;overflow:hidden;background:#080a12;border:2px solid rgba(255,255,255,.26);
   box-shadow:0 28px 74px rgba(0,0,0,.68),0 0 0 1px rgba(0,0,0,.45),0 0 46px color-mix(in srgb,var(--accent) 24%,transparent);
   opacity:0;will-change:transform,opacity;display:none;pointer-events:none;}
-#pipBox .pipView{position:absolute;inset:0;background-repeat:no-repeat;background-position:0 0;}
-#pipBox .pipTag{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800;color:#fff;
+.pipBox .pipView{position:absolute;inset:0;background-repeat:no-repeat;background-position:0 0;}
+.pipBox .pipTag{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800;color:#fff;
   background:rgba(6,8,16,.74);border:1px solid rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;}
-#pipBox .pipTag i{width:9px;height:9px;border-radius:50%;background:#FF5C6C;box-shadow:0 0 10px #FF5C6C;display:block;flex:none;}
+.pipBox .pipTag i{width:9px;height:9px;border-radius:50%;background:#FF5C6C;box-shadow:0 0 10px #FF5C6C;display:block;flex:none;}
 </style>
 </head>
 <body>
@@ -342,7 +342,6 @@ html,body{margin:0;padding:0;background:#000;overflow:hidden;}
     </div>
   </div>
 
-  <div id="pipBox"><div class="pipView" id="pipView"></div><div class="pipTag"><i id="pipDot"></i><span id="pipLabel"></span></div></div>
 
   <div id="handle">Mino（AI养成版）· 每天拆一个 AI 热点</div>
   <div id="progTrack"><div id="progFill"></div></div>
@@ -733,39 +732,50 @@ function applyContent(){
   }
 }
 
-/* ---------- 画中画演示（content.json 的 pip：雪碧图逐帧动画，仅在指定 scene+beat 显示） ---------- */
-let PIP=null;
+/* ---------- 画中画演示（content.json 的 pips 数组，单 pip 对象兼容；雪碧图逐帧动画，仅在各自 scene+beat 显示） ---------- */
+let PIPS=[];
 function initPip(){
-  const p=C.pip; if(!p||!p.src) return;
-  const box=$("pipBox"), view=$("pipView");
-  const w=p.w||420, h=p.h||232, cols=p.cols||1, rows=p.rows||1;
-  box.style.width=w+"px"; box.style.height=h+"px";
-  box.style.left=cv(p.x,560)+"px"; box.style.top=cv(p.y,1250)+"px";
-  box.style.display="block";
-  view.style.width=w+"px"; view.style.height=h+"px";
-  view.style.backgroundImage=`url("${p.src}")`;
-  view.style.backgroundSize=`${w*cols}px ${h*rows}px`;
-  $("pipLabel").textContent=cv(p.label,"演示画面");
-  PIP={...p,w,h,cols,rows,frames:cols*rows,ready:false};
-  const probe=new Image(); probe.onload=()=>{PIP.ready=true;}; probe.onerror=()=>{PIP.ready=false;}; probe.src=p.src;
+  const list=Array.isArray(C.pips)?C.pips:(C.pip&&C.pip.src?[C.pip]:[]);
+  const stage=$("stage");
+  list.forEach(p=>{
+    if(!p||!p.src) return;
+    const w=p.w||420, h=p.h||232, cols=p.cols||1, rows=p.rows||1;
+    const box=document.createElement("div"); box.className="pipBox";
+    box.style.width=w+"px"; box.style.height=h+"px";
+    box.style.left=cv(p.x,560)+"px"; box.style.top=cv(p.y,1250)+"px";
+    box.style.display="block";
+    const view=document.createElement("div"); view.className="pipView";
+    view.style.width=w+"px"; view.style.height=h+"px";
+    view.style.backgroundImage=`url("${p.src}")`;
+    view.style.backgroundSize=`${w*cols}px ${h*rows}px`;
+    const tag=document.createElement("div"); tag.className="pipTag";
+    const dot=document.createElement("i"); const lab=document.createElement("span");
+    lab.textContent=cv(p.label,"演示画面");
+    tag.appendChild(dot); tag.appendChild(lab);
+    box.appendChild(view); box.appendChild(tag); stage.appendChild(box);
+    const P={...p,w,h,cols,rows,frames:cols*rows,ready:false,box,view,dot};
+    const probe=new Image(); probe.onload=()=>{P.ready=true;}; probe.onerror=()=>{P.ready=false;}; probe.src=p.src;
+    PIPS.push(P);
+  });
 }
 const SCENE_LINE={hook:"L1",research:"L2",teardown:"L3",install:"L4",cta:"L5"};
 function updatePip(t,active){
-  if(!PIP) return;
-  const box=$("pipBox"); if(!box) return;
-  if(!PIP.ready || active!==PIP.scene){ box.style.opacity=0; return; }
-  const l=lineById(PIP.line||SCENE_LINE[PIP.scene]); if(!l) return;
-  const bt=l.beats[PIP.beat??0]; if(!bt){ box.style.opacity=0; return; }
-  const st=bt.start+(PIP.offset||0), dur=PIP.show||Math.min(2.8,bt.end-bt.start);
-  if(t<st || t>st+dur){ box.style.opacity=0; return; }
-  const p=seg(t,st,st+0.34), out=1-seg(t,st+dur-0.24,st+dur), e=eOut(p);
-  box.style.opacity=(e*out).toFixed(3);
-  box.style.transform=`translateY(${((1-e)*20).toFixed(2)}px) scale(${(0.92+0.08*eBack(p)).toFixed(3)}) rotate(${cv(PIP.rotate,-1.5)}deg)`;
-  const fps=PIP.fps||12;
-  const fi=((Math.floor(Math.max(0,t-st)*fps)%PIP.frames)+PIP.frames)%PIP.frames;
-  const col=fi%PIP.cols, row=Math.floor(fi/PIP.cols);
-  $("pipView").style.backgroundPosition=`${-col*PIP.w}px ${-row*PIP.h}px`;
-  $("pipDot").style.opacity=(Math.floor(t*2.5)%2===0)?"1":".22";
+  for(const P of PIPS){
+    const box=P.box; if(!box) continue;
+    if(!P.ready || active!==P.scene){ box.style.opacity=0; continue; }
+    const l=lineById(P.line||SCENE_LINE[P.scene]); if(!l){ box.style.opacity=0; continue; }
+    const bt=l.beats[P.beat??0]; if(!bt){ box.style.opacity=0; continue; }
+    const st=bt.start+(P.offset||0), dur=P.show||Math.min(2.8,bt.end-bt.start);
+    if(t<st || t>st+dur){ box.style.opacity=0; continue; }
+    const p=seg(t,st,st+0.34), out=1-seg(t,st+dur-0.24,st+dur), e=eOut(p);
+    box.style.opacity=(e*out).toFixed(3);
+    box.style.transform=`translateY(${((1-e)*20).toFixed(2)}px) scale(${(0.92+0.08*eBack(p)).toFixed(3)}) rotate(${cv(P.rotate,-1.5)}deg)`;
+    const fps=P.fps||12;
+    const fi=((Math.floor(Math.max(0,t-st)*fps)%P.frames)+P.frames)%P.frames;
+    const col=fi%P.cols, row=Math.floor(fi/P.cols);
+    P.view.style.backgroundPosition=`${-col*P.w}px ${-row*P.h}px`;
+    P.dot.style.opacity=(Math.floor(t*2.5)%2===0)?"1":".22";
+  }
 }
 
 /* ---------- main seek ---------- */

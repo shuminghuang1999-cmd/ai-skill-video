@@ -197,5 +197,38 @@
     ],
     "follow": "＋ 关注 Mino（AI养成版）"
   },
-  "pip": null
+  "pips": [
+    {
+      "src": "pips/styleA_sheet.jpg",
+      "cols": 11,
+      "rows": 2,
+      "fps": 12,
+      "label": "画风库样片 · 3D 对比风",
+      "scene": "research",
+      "beat": 1,
+      "offset": 0.45,
+      "show": 1.83,
+      "x": 270,
+      "y": 1220,
+      "w": 540,
+      "h": 298,
+      "rotate": -1.0
+    },
+    {
+      "src": "pips/hero_sheet.jpg",
+      "cols": 7,
+      "rows": 5,
+      "fps": 12,
+      "label": "实际输出 · 3D 科普风",
+      "scene": "teardown",
+      "beat": 1,
+      "offset": 0.15,
+      "show": 2.9,
+      "x": 330,
+      "y": 1360,
+      "w": 420,
+      "h": 232,
+      "rotate": -1.2
+    }
+  ]
 }

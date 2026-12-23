@@ -147,20 +147,28 @@ def main():
     for f in arch:
         if f.exists():
             shutil.copy2(f, out_dir / f.name)
-    # 画中画素材一并入库
-    pip = content.get("pip") if isinstance(content, dict) else None
-    if isinstance(pip, dict) and pip.get("src"):
-        psrc = ROOT / "04_画面" / pip["src"]
+    # 画中画素材一并入库（pips 数组多段；旧单个 pip 兼容）
+    pip_list = []
+    if isinstance(content, dict):
+        if isinstance(content.get("pips"), list):
+            pip_list += [x for x in content["pips"] if isinstance(x, dict) and x.get("src")]
+        if isinstance(content.get("pip"), dict) and content["pip"].get("src"):
+            pip_list.append(content["pip"])
+    for pp in pip_list:
+        psrc = ROOT / "04_画面" / pp["src"]
         if psrc.exists():
             pdst = out_dir / "pips"
             pdst.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(psrc, pdst / psrc.name)
+            if psrc.resolve() != (pdst / psrc.name).resolve():
+                shutil.copy2(psrc, pdst / psrc.name)
     tl = json.loads((ROOT / "03_配音" / "timeline.json").read_text(encoding="utf-8"))
-    pip = content.get("pip") if isinstance(content, dict) else None
+    pip_desc = "无"
+    if pip_list:
+        pip_desc = "；".join(f"{pp.get('label') or '演示画面'}（{pp.get('scene')} beat {pp.get('beat', 0)}，{pp.get('src')}）" for pp in pip_list)
     rep = [f"# 每日产出 · {date}", "", f"- 标题：{script.get('title', '')}", f"- 时长：{tl['duration']}s（{tl['fps']}fps，1080×1920）",
            f"- 成片（含配乐）：{mp4.name}", f"- 成片（纯人声）：{mp4_voice.name}", f"- 封面：{cover.name}（{cover_backend}）",
            f"- 色系 / 动效：{content.get('theme')} / {content.get('motion')}",
-           f"- 画中画：{(pip or {}).get('label') or '无'}" + (f"（{pip.get('src')}）" if isinstance(pip, dict) and pip.get('src') else ""),
+           f"- 画中画：{pip_desc}",
            f"- 发布文案：发布文案.md", "", "## 场次时间线"]
     for l in tl["lines"]:
         rep.append(f"- {l['scene']}  {l['start']:.2f}s → {l['end']:.2f}s")
