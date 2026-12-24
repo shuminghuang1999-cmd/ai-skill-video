@@ -24,7 +24,8 @@ B 站 / YouTube / 小红书    cover.json（文字 + scene）
 
 - **画面标准化逻辑不变**：五个场景与动画触发点固定，每期只换色系 `theme`（6 套）与动效 `motion`（4 套），`build_all.py` 未指定时按日期自动轮换；
 - **画中画演示**：本期内容有实际动态输出时，用 `make_pip_sprite.py` 截单一风格连续片段做成雪碧图，`content.json` 写 `pips` 数组——钩子段（`hook` beat 3）6 段不同画风短样片 3×2 拼贴、从不同方向闪入（`enter:"pop"` + `fromX/fromY`，`exit:"shrink"`，同时 `hook.hideOrbit: true`）；场景 C（`teardown` beat 1）主打片从中心放大再收缩回去（`enter/exit:"zoom"`）；场景 B 不放画中画；两处素材不重复、逐帧播放（动画不是静帧）；
-- **封面交给 Codex**：风格固定（紫色霓虹 3D + 本人照片人物），构图 / 道具 / 标题字体随 `cover.json` 的 `scene` 由 Codex 重新设计；`make_cover_ref.py`（Pillow 叠字）仅作降级。
+- **封面交给 Codex**：风格固定（紫色霓虹 3D + 本人照片人物），构图 / 道具 / 标题字体随 `cover.json` 的 `scene` 由 Codex 重新设计；`make_cover_ref.py`（Pillow 叠字）仅作降级；
+- **每日第 0 步先核对 skill 版本**（工作目录 / skill 仓库 / 安装目录三处一致，`日报` 与汇报写 `vX.Y.Z @ commit`）；返工踩过的坑固化在 `08_每日流水线/踩坑与复盘.md`，每日跑完按「防复发自检」逐条打勾。
 
 ## 安装
 
@@ -88,7 +89,7 @@ README.md
 07_发布文案/               发布文案.example.md → 发布文案.md
 08_每日流水线/             fetch_trends.py、build_all.py、make_cover_codex.py、make_pip_sprite.py、
                            tts_clone.py、assemble_audio.py、make_bgm.py、write_content_js.py、
-                           render_video.mjs、每日任务说明.md
+                           render_video.mjs、每日任务说明.md、踩坑与复盘.md
 每日调研/                   <日期>_候选.md
 每日产出/                   <日期>/ 归档
 ```

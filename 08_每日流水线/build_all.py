@@ -15,10 +15,34 @@
 用法：
   python 08_每日流水线/build_all.py [--date 2026-12-22] [--skip-tts] [--skip-cover] [--cover-backend codex|pillow]
 """
-import argparse, datetime, json, os, shutil, subprocess, sys, time
+import argparse, datetime, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def skill_stamp():
+    """当日所用 skill 版本（SKILL.md metadata.version + skill 仓库 HEAD commit）。"""
+    parts = []
+    for p in (Path.home() / ".workbuddy" / "skills" / "ai-skill-video" / "SKILL.md",
+              ROOT.parent / "ai-skill-video-skill" / "SKILL.md",
+              ROOT / "SKILL.md"):
+        if p.exists():
+            m = re.search(r'version:\s*"?([0-9A-Za-z.\-]+)"?', p.read_text(encoding="utf-8", errors="ignore"))
+            if m:
+                parts.append("v" + m.group(1))
+                break
+    repo = ROOT.parent / "ai-skill-video-skill"
+    if (repo / ".git").exists():
+        try:
+            h = subprocess.run(["git", "-C", str(repo), "rev-parse", "--short", "HEAD"],
+                               capture_output=True, text=True, timeout=10).stdout.strip()
+            if h:
+                parts.append("@" + h)
+        except Exception:
+            pass
+    return " ".join(parts) or "未知"
+
 # 解释器优先级：环境变量 MINO_PY / VOICE_PYTHON → 当前解释器
 PY = os.environ.get("MINO_PY") or os.environ.get("VOICE_PYTHON") or sys.executable
 PIPE = ROOT / "08_每日流水线"
@@ -166,6 +190,7 @@ def main():
     if pip_list:
         pip_desc = "；".join(f"{pp.get('label') or '演示画面'}（{pp.get('scene')} beat {pp.get('beat', 0)}，{pp.get('src')}）" for pp in pip_list)
     rep = [f"# 每日产出 · {date}", "", f"- 标题：{script.get('title', '')}", f"- 时长：{tl['duration']}s（{tl['fps']}fps，1080×1920）",
+           f"- skill 版本：{skill_stamp()}",
            f"- 成片（含配乐）：{mp4.name}", f"- 成片（纯人声）：{mp4_voice.name}", f"- 封面：{cover.name}（{cover_backend}）",
            f"- 色系 / 动效：{content.get('theme')} / {content.get('motion')}",
            f"- 画中画：{pip_desc}",

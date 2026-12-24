@@ -6,11 +6,12 @@ description: >
   按「强钩子→找角度→拆解演示→落地→评论区钩子」五段写口播脚本，用本人声纹克隆配音，
   用 1080×1920 HTML 动画页逐帧渲染成片（124 BPM 配乐 + 纯人声两版；画面结构固定，只轮换色系 theme 与动效 motion，
   有实际动态输出时用雪碧图画中画演示——钩子段 6 种不同画风短样片从不同方向闪入、C 段主打片从中心放大再收缩，两处素材不重复），封面交给 Codex 按当期主题重设计（风格固定、人物一律本人照片），
-  并产出视频号 / 小红书 / 抖音发布文案与归档目录。
+  并产出视频号 / 小红书 / 抖音发布文案与归档目录。每日开工先确认所用 skill 是最新版本（本地 / 仓库 / 安装目录三处一致），
+  返工踩过的坑固化在 `08_每日流水线/踩坑与复盘.md` 每日自检。
   触发词：AI 技能同款视频、每日 AI 热点视频、口播短视频自动化、克隆音色配音、逐帧 HTML 动画成片、
   霓虹封面、Codex 封面、Agent Reach 找选题、每日自动产出视频、做一条 AI 技能分享视频。
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
   homepage: https://github.com/shuminghuang1999-cmd/ai-skill-video
 ---
 
@@ -42,6 +43,26 @@ metadata:
 环境变量（可选）：`MINO_PY`（跑 TTS 的 Python，含 qwen-tts）、`QWEN_TTS_MODEL_PATH`（本地模型目录或模型 id）、`PLAYWRIGHT_PATH`（playwright 模块路径）、`COVER_FONT`（Pillow 降级封面的中文粗体字体路径）、`CODEX_BIN`（Codex 可执行文件路径）。
 
 ## 每日流程（详细规范见 `08_每日流水线/每日任务说明.md`）
+
+### 0) 确认 skill 是最新（每日必做，约 1 分钟）
+
+每日动作 = 用本 skill 产出当天的**视频 + 封面 + 发布文案**。开工前先核对三处副本：工作目录 `ROOT`、skill 仓库（若本地并存，如 `ROOT` 同级的 `ai-skill-video-skill/`）、安装目录 `~/.workbuddy/skills/ai-skill-video/`。
+
+```bash
+# ① 已安装 skill 的版本
+grep -m1 'version:' ~/.workbuddy/skills/ai-skill-video/SKILL.md
+# ② 仓库是否有比本地新的提交（本地并存仓库时）
+git -C ../ai-skill-video-skill fetch origin --quiet
+git -C ../ai-skill-video-skill log --oneline -1 HEAD
+git -C ../ai-skill-video-skill log --oneline -1 origin/main
+# ③ 关键脚本 / 页面 / 文档是否一致（列出有差异的）
+for f in 04_画面/index.html 08_每日流水线/build_all.py 08_每日流水线/fetch_trends.py 08_每日流水线/make_pip_sprite.py 08_每日流水线/make_cover_codex.py 08_每日流水线/assemble_audio.py 08_每日流水线/tts_clone.py 08_每日流水线/make_bgm.py 08_每日流水线/render_video.mjs 08_每日流水线/write_content_js.py 08_每日流水线/每日任务说明.md 08_每日流水线/踩坑与复盘.md; do diff -q "$f" "../ai-skill-video-skill/$f" >/dev/null 2>&1 || echo "DIFF $f"; done
+```
+
+- 远端更新 → `git pull --ff-only`，把仓库的 `SKILL.md / README.md / 04_画面/{index.html,content.example.json,视觉主题与动效.md} / 06_封面/{cover.example.json,封面底图提示词.md,make_cover_ref.py} / 08_每日流水线/*` 覆盖到工作目录与安装目录（**保留** `00_声纹档案/`、`06_封面/素材/`、当期 `script.json / content.json / cover.json`、`每日产出/`）；
+- 工作目录有 `DIFF`：仓库新 → 以仓库为准覆盖；工作目录刚改规则 → 按 `踩坑与复盘.md` §四 当天同步仓库、`commit & push`、覆盖安装目录、更新每日自动任务 prompt；
+- 三处一致 → 直接开工；
+- **日报 / 汇报必须写**：`skill 版本：vX.Y.Z @ <commit>`；当天更新过写「从 vA → vB」。
 
 ### 1) 选题调研（双源并行，不互相替代）
 
@@ -132,11 +153,27 @@ python 08_每日流水线/build_all.py --date YYYY-MM-DD
 2. 成片 `ffprobe`：45~55s、1080×1920、30fps、h264 + aac；
 3. 抽首 / 中 / 尾 + 钩子段闪入中段（约 9.0~9.3s）与 C 段演示中段：账号名、关注条完整；钩子 6 块画风各不相同、不压文字/标签；C 段相邻两帧画面有变化（动画不是静帧）、落在空白带；C 段不是钩子里出现过的同一段画面；
 4. 封面：1080×1440、人物神似本人照片、三行文案逐字正确无裁切、无多余文字 / logo、结构与上期不同；
-5. `content.json` 的 `theme` / `motion` 已写入且与上期不同；`日报.md` 写明色系 / 动效 / 封面后端 / 画中画来源。
+5. `content.json` 的 `theme` / `motion` 已写入且与上期不同；`日报.md` 写明色系 / 动效 / 封面后端 / 画中画来源 / **skill 版本（vX.Y.Z @ commit）**；
+6. 对照 `08_每日流水线/踩坑与复盘.md` §三「每日防复发自检」逐条打勾；踩到新坑当天补进该文件（现象 → 根因 → 规则）。
 
 ### 6) 发布文案
 
 按 `07_发布文案/发布文案.example.md` 的固定结构写 `07_发布文案/发布文案.md`：视频号（短标题 3 版 ≤16 字 + 描述 + 话题 + 置顶评论）、小红书（标题 3 版 ≤20 字 + 正文 + 标签）、抖音（≤55 字文案 + 话题），末尾附发布前自检表。
+
+## 踩坑复盘（v1.4.0 固化，完整表见 `08_每日流水线/踩坑与复盘.md`）
+
+| 坑 | 固化规则 |
+|---|---|
+| 画中画压卡 / 跨风格拼接 / 截到转场 | 只落空白带；单一风格连续段；起止帧逐张看；重截干净段（`cols×rows`=真实帧数、末格非黑格） |
+| 画中画与所在 beat 文案不符 | 挂在功能语义对应的 beat：钩子 `hook` beat 3 = 6 段画风闪入；C `teardown` beat 1 = 主打片；**B 段不放** |
+| B 段「锁定 XX 画风」配了别的画风样片 | 全片只讲同一支片，B 接单 ↔ C 输出/拆解 主题、画风、分镜对齐 |
+| 钩子拼贴与平台标签叠字 | 钩子有拼贴时 `hook.hideOrbit: true`（必要时 `orbit: []`） |
+| 演示一闪而过看不清 | 主打片 `fps:8` 慢放 + `show:4.3`（≥4s），收缩早于下一 beat 卡片生效 |
+| 重配后片长异常（56s+） | `assemble_audio.py` 已改 50ms 窗相对峰值 9% 阈值 + 前后 120ms 余量；时长异常先查首尾静音 |
+| 自动任务覆盖了上一期同名配音 | 重配旧期先备份当期工作文件；单句改动用 `tts_clone.py --only L2,L3`；归档以 `每日产出/<日期>/` 为准 |
+| 封面跑失败没落盘 / 只能用降级 | 出图必须打开文件验收；失败改 `scene` 重跑一次；仍失败才降级 Pillow 并注明 `pillow-fallback`；长任务别锁屏休眠 |
+| `--times` 预览以为跑了其实没落盘 | 跑完 `ls _preview_*.jpg` 逐张看再渲染；成片 `ffprobe` + 抽帧复核 |
+| 工作目录 / 仓库 / 安装目录三处不同步 | 每日第 0 步核对版本；改规则当天同步仓库、`push`、覆盖安装目录、更新自动任务 prompt |
 
 ## 红线
 
@@ -144,4 +181,5 @@ python 08_每日流水线/build_all.py --date YYYY-MM-DD
 - 不伪造平台数据（播放量、点赞、Stars、热榜名次），仓库数字以仓库页为准；画面里的「示意图 / 示例」字样不要删；
 - 文案不用绝对化用语（最 / 第一 / 唯一 / 100%），导流只在站内评论区引导；
 - 封面默认必须走 Codex，不把 Pillow 固定字体方案当默认；画中画不做静帧，钩子 6 段不重复且不用 C 主打片；
-- 不编造用户或平台提供方的数据；缺失就标 `[需核验]` 或 `[需本人提供]`。
+- 不编造用户或平台提供方的数据；缺失就标 `[需核验]` 或 `[需本人提供]`；
+- 不跳过每日第 0 步的 skill 版本确认；不把旧版脚本 / 旧规则当成最新版跑一天的成片。
