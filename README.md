@@ -23,7 +23,7 @@ B 站 / YouTube / 小红书    cover.json（文字 + scene）
 ```
 
 - **画面标准化逻辑不变**：五个场景与动画触发点固定，每期只换色系 `theme`（6 套）与动效 `motion`（4 套），`build_all.py` 未指定时按日期自动轮换；
-- **画中画演示**：本期内容有实际动态输出时，用 `make_pip_sprite.py` 截单一风格连续片段做成雪碧图，`content.json` 写 `pips` 数组——钩子段（`hook` beat 3）6 段不同画风短样片 3×2 拼贴、从不同方向闪入（`enter:"pop"` + `fromX/fromY`，`exit:"shrink"`，同时 `hook.hideOrbit: true`）；场景 C（`teardown` beat 1）主打片从中心放大再收缩回去（`enter/exit:"zoom"`）；场景 B 不放画中画；两处素材不重复、逐帧播放（动画不是静帧）；
+- **画中画演示**：本期内容有实际动态输出时，用 `make_pip_sprite.py` 截单一风格连续片段做成雪碧图，`content.json` 写 `pips` 数组——钩子段（`hook` beat 3）6 段不同画风短样片 3×2 拼贴、从不同方向闪入（`enter:"pop"` + `fromX/fromY`，`exit:"shrink"`，同时 `hook.hideOrbit: true`）；场景 C（`teardown` beat 1）主打片在字幕卡与输入条之间居中放大到 498×280、`show 5.6`，再从中心放大再收缩回去（`enter/exit:"zoom"`）；场景 B 不放画中画；两处素材不重复、逐帧播放（动画不是静帧）；
 - **封面交给 Codex**：风格固定（紫色霓虹 3D + 本人照片人物），构图 / 道具 / 标题字体随 `cover.json` 的 `scene` 由 Codex 重新设计；`make_cover_ref.py`（Pillow 叠字）仅作降级；
 - **每日第 0 步先核对 skill 版本**（工作目录 / skill 仓库 / 安装目录三处一致，`日报` 与汇报写 `vX.Y.Z @ commit`）；返工踩过的坑固化在 `08_每日流水线/踩坑与复盘.md`，每日跑完按「防复发自检」逐条打勾。
 
@@ -65,7 +65,7 @@ node 08_每日流水线/render_video.mjs --times 5,16,28,38,47         # 2. 预�
 python 08_每日流水线/build_all.py --date 2026-12-23                # 3. 配音 + 渲染 + Codex 封面 + 归档
 python 08_每日流水线/build_all.py --date 2026-12-23 --skip-tts     # 只改画面 / 封面时复用已有配音
 python 08_每日流水线/make_pip_sprite.py --video demo.mp4 --out 04_画面/pips/demo.jpg \
-  --start 5.2 --duration 4 --fps 12 --cols 8 --rows 6 --w 420 --h 232   # 做演示画中画雪碧图
+  --start 5.2 --duration 5.625 --fps 8 --cols 9 --rows 5 --w 498 --h 280   # 做演示画中画雪碧图
 ```
 
 - **色系与动效**：`content.json` 的 `theme` / `motion` 留空自动按日期轮换，详见 `04_画面/视觉主题与动效.md`；
