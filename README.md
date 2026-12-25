@@ -15,15 +15,16 @@
 ## 流水线
 
 ```
-选题调研                  写 3 份 JSON                  一键产出                              发布
+选题调研（三源并行）      写 3 份 JSON                  一键产出                              发布
 GitHub + Hacker News  →  script.json（5 句口播）   →  克隆配音 → 时间线 → BGM → 逐帧渲染 →   →  三平台文案
-（保留为主）              content.json（文案 +         成片两版 → Codex 封面（失败降级）→        发布前自检
-+ Agent Reach 扩面         theme/motion + pips）      归档
-B 站 / YouTube / 小红书    cover.json（文字 + scene）
++ Agent Reach 扩面        content.json（文案 +         成片两版 → Codex 封面（失败降级）→        发布前自检
+  B 站 / YouTube / 小红书  theme/motion + pips）      归档
++ 外网时事热点资讯         cover.json（文字 + scene）
+  Google News + 外媒 RSS
 ```
 
 - **画面标准化逻辑不变**：五个场景与动画触发点固定，每期只换色系 `theme`（6 套）与动效 `motion`（4 套），`build_all.py` 未指定时按日期自动轮换；
-- **画中画演示**：本期内容有实际动态输出时，用 `make_pip_sprite.py` 截单一风格连续片段做成雪碧图，`content.json` 写 `pips` 数组——钩子段（`hook` beat 3）6 段不同画风短样片 3×2 拼贴、从不同方向闪入（`enter:"pop"` + `fromX/fromY`，`exit:"shrink"`，同时 `hook.hideOrbit: true`）；场景 C（`teardown` beat 1）主打片在字幕卡与输入条之间居中放大到 498×280、`show 5.6`，再从中心放大再收缩回去（`enter/exit:"zoom"`）；场景 B 不放画中画；两处素材不重复、逐帧播放（动画不是静帧）；
+- **画中画演示**：本期内容有实际动态输出时，用 `make_pip_sprite.py` 截单一风格连续片段做成雪碧图，`content.json` 写 `pips` 数组——钩子段（`hook` beat 3）6 段不同画风短样片 3×2 拼贴、从不同方向闪入（`enter:"pop"` + `fromX/fromY`，`exit:"shrink"`，同时 `hook.hideOrbit: true`）；场景 C（`teardown`）大画面逐镜——舞台正中 900×506 放示例画面，4 个镜头按口播节奏挂在 beat 0–3 硬切（`enter/exit:"cut"`，首镜 `zoom` 入、末镜 `zoom` 出），上方 `#rhythmCard` 节奏条随 beats 逐格点亮，末拍 `#cPanel` 上移 252px 居中浮出 `#frameCard` 框架卡；场景 B 不放画中画；两处素材不重复、逐帧播放（动画不是静帧）；
 - **封面交给 Codex**：风格固定（紫色霓虹 3D + 本人照片人物），构图 / 道具 / 标题字体随 `cover.json` 的 `scene` 由 Codex 重新设计；`make_cover_ref.py`（Pillow 叠字）仅作降级；
 - **每日第 0 步先核对 skill 版本**（工作目录 / skill 仓库 / 安装目录三处一致，`日报` 与汇报写 `vX.Y.Z @ commit`）；返工踩过的坑固化在 `08_每日流水线/踩坑与复盘.md`，每日跑完按「防复发自检」逐条打勾。
 
@@ -60,16 +61,16 @@ cp 06_封面/cover.example.json 06_封面/cover.json
 手动跑：
 
 ```bash
-python 08_每日流水线/fetch_trends.py                              # 1. 每日选题候选（双源）
+python 08_每日流水线/fetch_trends.py                              # 1. 每日选题候选（三源：GitHub/HN + Agent Reach + 外网新闻；--no-news 可关新闻）
 node 08_每日流水线/render_video.mjs --times 5,16,28,38,47         # 2. 预览 5 个场景版式
 python 08_每日流水线/build_all.py --date 2026-12-23                # 3. 配音 + 渲染 + Codex 封面 + 归档
 python 08_每日流水线/build_all.py --date 2026-12-23 --skip-tts     # 只改画面 / 封面时复用已有配音
-python 08_每日流水线/make_pip_sprite.py --video demo.mp4 --out 04_画面/pips/demo.jpg \
-  --start 5.2 --duration 5.625 --fps 8 --cols 9 --rows 5 --w 498 --h 280   # 做演示画中画雪碧图
+python 08_每日流水线/make_pip_sprite.py --video demo.mp4 --out 04_画面/pips/out1.jpg \
+  --start 0.8 --duration 2.09 --fps 14 --cols 6 --rows 3 --w 900 --h 506   # 做 C 段大画面雪碧图
 ```
 
 - **色系与动效**：`content.json` 的 `theme` / `motion` 留空自动按日期轮换，详见 `04_画面/视觉主题与动效.md`；
-- **画中画**：`content.json` 的 `pips` 数组（每项 `src / cols / rows / fps / label / scene / beat / offset / show / x / y / w / h / rotate / enter / exit / fromX / fromY / inDur / outDur`；旧的单个 `pip` 仍兼容），位置/时机/动效见 `04_画面/视觉主题与动效.md` §3；没有动态素材就不配；
+- **画中画**：`content.json` 的 `pips` 数组（每项 `src / cols / rows / fps / label / scene / beat / offset / show / x / y / w / h / rotate / enter / exit / fromX / fromY / inDur / outDur`；旧的单个 `pip` 仍兼容），C 段大画面统一 `x:90, y:707, w:900, h:506`，位置/时机/动效见 `04_画面/视觉主题与动效.md` §3；没有动态素材就不配；
 - **封面**：`cover.json` 写 `small / big / pill / scene`，Codex 按 `scene` 重设计构图与标题；风格固定、人物一律本人照片，详见 `06_封面/封面底图提示词.md`。
 
 ## 目录
@@ -101,7 +102,7 @@ README.md
 - **换色系 / 动效**：改 `content.json` 的 `theme` / `motion`，或调 `index.html` 里的 `THEMES` / `MOTIONS`
 - **换封面标题 / 构图**：改 `06_封面/cover.json`（`small` / `big` / `pill` / `scene`）
 - **换配乐**：改 `08_每日流水线/make_bgm.py` 的 `BPM` 与和弦进行后重跑
-- **换调研关键词**：改 `08_每日流水线/fetch_trends.py` 顶部的 `BILI_QUERIES` / `YT_QUERIES` / `XHS_QUERIES` 与 GitHub 查询词
+- **换调研关键词**：改 `08_每日流水线/fetch_trends.py` 顶部的 `BILI_QUERIES` / `YT_QUERIES` / `XHS_QUERIES`、GitHub 查询词，以及外网新闻的 `NEWS_GNEWS`（Google News RSS 检索式）与 `NEWS_FEEDS`（科技外媒 RSS）
 
 ## 合规与边界
 

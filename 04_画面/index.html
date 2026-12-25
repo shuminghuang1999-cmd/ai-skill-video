@@ -123,24 +123,20 @@ html,body{margin:0;padding:0;background:#000;overflow:hidden;}
 .tRow .plat{justify-self:start;font-size:22px;}
 .tRow.body{opacity:0;}
 
-/* ---------- scene C ---------- */
-.linkBar{display:flex;align-items:center;gap:16px;background:#0a0c13;border:2px solid rgba(255,255,255,.14);border-radius:24px;padding:16px 18px 16px 24px;height:92px;}
-.linkBar.ok{border-color:color-mix(in srgb, var(--accent) 68%, transparent);}
-.linkIco{font-size:30px;opacity:.8;}
-#linkText{flex:1;font-size:31px;font-weight:700;color:rgba(255,255,255,.94);white-space:nowrap;overflow:hidden;letter-spacing:.3px;}
-#parseBtn{flex:none;font-size:27px;font-weight:800;padding:11px 26px;border-radius:15px;background:var(--accent);color:#1a0d02;white-space:nowrap;}
-.videoMini{display:flex;align-items:center;gap:18px;margin:18px 0 16px;padding:16px 20px;border-radius:22px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.09);opacity:0;}
-.vmThumb{width:112px;height:70px;border-radius:14px;background:linear-gradient(135deg,#ff9b5c,#ff4d7e);display:flex;align-items:center;justify-content:center;font-size:30px;flex:none;color:#240610;}
-.vmTitle{font-size:29px;font-weight:800;color:#fff;}
-.vmMeta{font-size:24px;font-weight:600;color:rgba(255,255,255,.5);margin-top:4px;}
-.subtitleCard{border-radius:24px;padding:20px 24px;background:rgba(255,255,255,.045);border:1.5px solid rgba(255,255,255,.09);margin-bottom:16px;}
+/* ---------- scene C（大画面居中占据主动区 + 下方节奏条与框架卡） ---------- */
+.cSpacer{height:540px;} /* 中央 900×506 大画面（stage y=707~1213）由 PiP 叠放，这里只留位 */
+.cPanel{will-change:transform,opacity;}
+.rhythmCard{border-radius:24px;padding:16px 20px 16px;background:rgba(255,255,255,.045);border:1.5px solid rgba(255,255,255,.09);}
 .secLabel{display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:800;color:rgba(255,255,255,.85);margin-bottom:12px;}
-.secTag{font-size:22px;font-weight:700;color:rgba(255,255,255,.5);border:1.5px solid rgba(255,255,255,.16);padding:4px 12px;border-radius:8px;}
-.subLine{display:flex;align-items:baseline;gap:16px;font-size:33px;font-weight:700;color:rgba(255,255,255,.42);padding:10px 0;opacity:0;will-change:opacity,transform;}
-.subLine em{font-style:normal;font-size:24px;font-weight:700;color:rgba(255,255,255,.38);font-variant-numeric:tabular-nums;}
-.subLine.on{color:#fff;}
-.subLine.on em{color:var(--accent);}
-.frameCard{border-radius:24px;padding:20px 24px;background:linear-gradient(160deg,color-mix(in srgb, var(--accent) 14%, transparent),rgba(255,255,255,.04));border:1.5px solid color-mix(in srgb, var(--accent) 36%, transparent);opacity:0;will-change:transform,opacity;}
+.secTag{font-size:22px;font-weight:700;color:rgba(255,255,255,.5);border:1.5px solid rgba(255,255,255,.16);padding:4px 12px;border-radius:8px;white-space:nowrap;}
+.rhythmGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.rLine{position:relative;border-radius:16px;padding:10px 12px 11px;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.08);opacity:0;will-change:transform,opacity;}
+.rLine em{display:block;font-style:normal;font-size:21px;font-weight:800;color:rgba(255,255,255,.36);font-variant-numeric:tabular-nums;line-height:1.1;margin-bottom:4px;}
+.rLine span{display:block;font-size:27px;font-weight:800;color:rgba(255,255,255,.46);white-space:nowrap;line-height:1.25;}
+.rLine.on{background:color-mix(in srgb, var(--accent) 15%, transparent);border-color:color-mix(in srgb, var(--accent) 60%, transparent);box-shadow:0 0 30px color-mix(in srgb, var(--accent) 18%, transparent);}
+.rLine.on em{color:var(--accent);}
+.rLine.on span{color:#fff;}
+.frameCard{border-radius:24px;padding:20px 24px;margin-top:14px;background:linear-gradient(160deg,color-mix(in srgb, var(--accent) 14%, transparent),rgba(255,255,255,.04));border:1.5px solid color-mix(in srgb, var(--accent) 36%, transparent);opacity:0;will-change:transform,opacity;}
 .frameSteps{display:flex;align-items:center;gap:10px;}
 .fStep{font-size:26px;font-weight:800;padding:12px 15px;border-radius:14px;background:rgba(0,0,0,.34);border:1.5px solid rgba(255,255,255,.14);white-space:nowrap;color:#fff;}
 .fStep b{color:var(--accent);margin-right:4px;}
@@ -187,6 +183,8 @@ html,body{margin:0;padding:0;background:#000;overflow:hidden;}
 .pipBox .pipTag{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800;color:#fff;
   background:rgba(6,8,16,.74);border:1px solid rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;}
 .pipBox .pipTag i{width:9px;height:9px;border-radius:50%;background:#FF5C6C;box-shadow:0 0 10px #FF5C6C;display:block;flex:none;}
+.pipBox.big{border-radius:24px;border-width:2.5px;}
+.pipBox.big .pipTag{left:16px;top:16px;font-size:24px;padding:8px 16px;gap:10px;}
 </style>
 </head>
 <body>
@@ -270,29 +268,27 @@ html,body{margin:0;padding:0;background:#000;overflow:hidden;}
     <div class="mock" id="mockC">
       <div class="mhead">
         <div class="mleft"><span class="ava">W</span><span class="mtitle" id="mtitleC">WorkBuddy <span class="gdot"></span></span></div>
-        <span class="mtag">界面示意</span>
+        <span class="mtag" id="stageTag">成片输出 · 示意</span>
       </div>
-      <div class="linkBar" id="linkBar">
-        <span class="linkIco">🔗</span><span id="linkText"></span><span id="parseBtn">解析</span>
-      </div>
-      <div class="videoMini" id="videoMini">
-        <div class="vmThumb">▶</div>
-        <div><div class="vmTitle" id="vmTitle">罗永浩的十字路口 · 访谈</div><div class="vmMeta" id="vmMeta">bilibili 公开视频 · 示例链接</div></div>
-      </div>
-      <div class="subtitleCard">
-        <div class="secLabel"><span>爆款节奏</span><span class="secTag">拆解示意</span></div>
-        <div class="subLine" data-i="0"><em>00:03</em>我外婆多付了一遍钱</div>
-        <div class="subLine" data-i="1"><em>00:07</em>那老板为什么要说你是偷的</div>
-        <div class="subLine" data-i="2"><em>00:11</em>但你到今天也不知道</div>
-        <div class="subLine" data-i="3"><em>00:15</em>但是也没有去帮我去澄清</div>
-      </div>
-      <div class="frameCard" id="frameCard">
-        <div class="secLabel"><span>可拍框架</span><span class="doneTag">已生成 ✓</span></div>
-        <div class="frameSteps">
-          <span class="fStep"><b>①</b>冲突开场</span><span class="fArrow">→</span>
-          <span class="fStep"><b>②</b>细节展开</span><span class="fArrow">→</span>
-          <span class="fStep"><b>③</b>反转追问</span><span class="fArrow">→</span>
-          <span class="fStep"><b>④</b>观点收束</span>
+      <div class="cSpacer"></div>
+      <div class="cPanel" id="cPanel">
+        <div class="rhythmCard" id="rhythmCard">
+          <div class="secLabel"><span id="rhythmTitle">节奏对照</span><span class="secTag" id="rhythmTag">时间码 · 示意</span></div>
+          <div class="rhythmGrid">
+            <div class="rLine" data-i="0"><em>00:00</em><span>雪原上的射电天线</span></div>
+            <div class="rLine" data-i="1"><em>00:04</em><span>控制室大屏亮起</span></div>
+            <div class="rLine" data-i="2"><em>00:11</em><span>火箭点火 · 尾焰升空</span></div>
+            <div class="rLine" data-i="3"><em>00:21</em><span>金色信号绕着地球</span></div>
+          </div>
+        </div>
+        <div class="frameCard" id="frameCard">
+          <div class="secLabel"><span>可拍框架</span><span class="doneTag">已生成 ✓</span></div>
+          <div class="frameSteps">
+            <span class="fStep"><b>①</b>冲突开场</span><span class="fArrow">→</span>
+            <span class="fStep"><b>②</b>细节展开</span><span class="fArrow">→</span>
+            <span class="fStep"><b>③</b>反转追问</span><span class="fArrow">→</span>
+            <span class="fStep"><b>④</b>观点收束</span>
+          </div>
         </div>
       </div>
       <div class="dock"><span class="plus">＋</span><span class="dockText">按这个框架，写一版我的口播稿</span><span class="dockTag">/Agent Reach</span><span class="dockSend">↑</span></div>
@@ -533,40 +529,37 @@ function animResearch(t){
   });
 }
 
-/* scene C */
-const HOST=cv(C.teardown&&C.teardown.link,"bilibili.com/video/BV1B5xkzPEhx");
+/* scene C（v1.5 结构：中央大画面由 PiP 逐镜播放；下方节奏条 4 格与镜头节拍同步点亮，末拍浮出框架卡） */
 function animTeardown(t){
-  const b0=beat("L3",0),b1=beat("L3",1),b2=beat("L3",2),b3=beat("L3",3);
-  // link typed during beat1
-  const tp=seg(t,b1.start+0.05,b1.end-0.2);
-  const n=Math.floor(HOST.length*clamp(tp));
-  $("linkText").textContent=n?HOST.slice(0,n):"粘贴视频链接…";
-  $("linkText").style.color=n?"rgba(255,255,255,.94)":"rgba(255,255,255,.34)";
-  const ok=t>=b2.start;
-  $("linkBar").classList.toggle("ok",ok);
-  $("parseBtn").textContent=ok?"已解析 ✓":"解析";
-  // video mini
-  const vp=eOut(seg(t,b1.start-0.2,b1.start+0.25));
-  $("videoMini").style.opacity=vp.toFixed(3); $("videoMini").style.transform=`translateY(${(1-vp)*20}px)`;
-  // subtitles: appear sequentially from beat2
-  const lines=document.querySelectorAll("#mockC .subLine");
-  const t0=b2.start+0.05;
-  lines.forEach((el,i)=>{
-    const ts=t0+i*0.42; const p=seg(t,ts,ts+0.3); const e=eOut(p);
-    const isOn = t>=ts && (i===3 ? true : t < t0+(i+1)*0.42+0.2);
-    el.classList.toggle("on", (t>=ts) && i===(Math.min(3,Math.floor((t-t0)/0.42))));
-    el.style.opacity=(0.35+0.65*e).toFixed(3);
-    el.style.transform=`translateX(${(1-e)*22}px)`;
+  const l3=lineById("L3"); const bs=l3.beats; const nShot=Math.min(4,bs.length);
+  // 面板（节奏条 + 框架卡）：场景开头淡入上浮；末拍大画面收起后，面板滑到卡片中段居中
+  const panel=$("cPanel");
+  const pp=eOut(seg(t,l3.start-0.18,l3.start+0.24));
+  const up=eOut(seg(t,bs[Math.min(4,bs.length-1)].start-0.05,bs[Math.min(4,bs.length-1)].start+0.45));
+  panel.style.opacity=pp.toFixed(3);
+  panel.style.transform=`translateY(${(((1-pp)*28)-up*252).toFixed(2)}px)`;
+  // 节奏条：第 i 格 ↔ 第 i 个镜头节拍；点到后保持点亮并轻弹一下
+  document.querySelectorAll("#mockC .rLine").forEach((el,i)=>{
+    if(i>=nShot) return;
+    const ap=eOut(seg(t,l3.start-0.12+i*0.07,l3.start+0.18+i*0.07));
+    const onAt=bs[i].start-0.05;
+    const on=t>=onAt;
+    const pop=eOut(seg(t,onAt,onAt+0.22));
+    const settle=seg(t,onAt+0.14,onAt+0.5);
+    el.classList.toggle("on",on);
+    el.style.opacity=ap.toFixed(3);
+    el.style.transform=`translateY(${((1-ap)*14).toFixed(2)}px) scale(${(1+0.06*pop*(1-settle)).toFixed(3)})`;
   });
-  // frame card
-  const fp=eOut(seg(t,b3.start-0.05,b3.start+0.35));
+  // 框架卡：最后一句（跟分镜表对得上）出现
+  const fb=bs[Math.min(4,bs.length-1)];
+  const fp=eOut(seg(t,fb.start-0.05,fb.start+0.35));
   const fc=$("frameCard"); fc.style.opacity=fp.toFixed(3); fc.style.transform=`translateY(${(1-fp)*34}px) scale(${(0.97+0.03*fp).toFixed(3)})`;
   document.querySelectorAll("#mockC .fStep").forEach((el,i)=>{
-    const p=seg(t,b3.start+0.12+i*0.17,b3.start+0.42+i*0.17); const e=eOut(p);
+    const p=seg(t,fb.start+0.12+i*0.17,fb.start+0.42+i*0.17); const e=eOut(p);
     el.style.opacity=e.toFixed(3);
   });
   document.querySelectorAll("#mockC .fArrow").forEach((el,i)=>{
-    const p=seg(t,b3.start+0.25+i*0.17,b3.start+0.5+i*0.17); const e=eOut(p);
+    const p=seg(t,fb.start+0.25+i*0.17,fb.start+0.5+i*0.17); const e=eOut(p);
     el.style.opacity=e.toFixed(3);
   });
 }
@@ -666,12 +659,19 @@ function applyContent(){
   if(r.dock) setTxt("#mockB .dockText", r.dock);
 
   const td=C.teardown||{};
-  if(td.vmTitle) $("vmTitle").textContent=td.vmTitle;
-  if(td.vmMeta) $("vmMeta").textContent=td.vmMeta;
+  if(td.stageTag) $("stageTag").textContent=td.stageTag;
+  if(td.vmTitle!==undefined || td.vmMeta!==undefined){
+    $("rhythmTitle").textContent="节奏对照"+(td.vmTitle?" · "+td.vmTitle:"");
+    if(td.vmMeta) $("rhythmTag").textContent=td.vmMeta;
+  }
+  if(td.rhythmTitle) $("rhythmTitle").textContent=td.rhythmTitle;
+  if(td.rhythmTag) $("rhythmTag").textContent=td.rhythmTag;
   if(td.subs){
-    document.querySelectorAll("#mockC .subLine").forEach((el,i)=>{
+    document.querySelectorAll("#mockC .rLine").forEach((el,i)=>{
       if(td.subs[i]===undefined) return;
-      el.innerHTML="<em>"+esc((td.subTimestamps&&td.subTimestamps[i])||"")+"</em>"+esc(td.subs[i]);
+      const em=el.querySelector("em"), sp=el.querySelector("span");
+      if(em) em.textContent=(td.subTimestamps&&td.subTimestamps[i])||"";
+      if(sp) sp.textContent=td.subs[i];
     });
   }
   if(td.steps){
@@ -740,7 +740,7 @@ function initPip(){
   list.forEach(p=>{
     if(!p||!p.src) return;
     const w=p.w||420, h=p.h||232, cols=p.cols||1, rows=p.rows||1;
-    const box=document.createElement("div"); box.className="pipBox";
+    const box=document.createElement("div"); box.className="pipBox"+(w>=700?" big":"");
     box.style.width=w+"px"; box.style.height=h+"px";
     box.style.left=cv(p.x,560)+"px"; box.style.top=cv(p.y,1250)+"px";
     box.style.display="block";
@@ -774,10 +774,12 @@ function updatePip(t,active){
     let tx=0, ty=0, sc=1;
     if(P.enter==="zoom"){ sc=0.22+0.78*eBack(p); }
     else if(P.enter==="pop"){ sc=0.55+0.45*eBack(p); }
+    else if(P.enter==="cut"){ /* 原位淡入，不缩放 */ }
     else { ty=(1-e)*20; sc=0.92+0.08*eBack(p); }
-    if(P.fromX||P.fromY){ tx=(P.fromX||0)*(1-e); ty=(P.fromY||0)*(1-e); }
+    if(P.fromX||P.fromY){ tx=(P.fromX||0)*(1-e); ty+=(P.fromY||0)*(1-e); }
     if(P.exit==="zoom"){ sc*=(0.22+0.78*out); }
     else if(P.exit==="shrink"){ sc*=(0.55+0.45*out); }
+    else if(P.exit==="cut"){ /* 原位淡出，不缩放 */ }
     box.style.opacity=Math.max(0,Math.min(1,op)).toFixed(3);
     box.style.transform=`translate(${tx.toFixed(2)}px,${ty.toFixed(2)}px) scale(${sc.toFixed(3)}) rotate(${cv(P.rotate,-1.5)}deg)`;
     const fps=P.fps||12;

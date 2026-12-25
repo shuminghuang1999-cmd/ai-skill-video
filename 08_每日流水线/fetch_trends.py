@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""每日选题调研：原有 GitHub / Hacker News 抓取全部保留，Agent Reach 只做站外扩面（B站 / YouTube / 小红书）。
+"""每日选题调研：GitHub / Hacker News 原有抓取 + Agent Reach 站外扩面 + 外网时事热点资讯新闻，三类并行、互不替代。
 
 口径：内容不限于 AI 技能分享——AI 技能、工具、热点事件、爆款玩法、自媒体选题都可以做。
-数据源（两类并行，互不替代）：
+数据源（三类并行，互不替代）：
   1) 原有每日抓取（保留）：
      - GitHub Search API（新仓库 / 近期高热 Agent 仓库）
      - Hacker News Algolia（近 48 小时 AI / Agent 高热故事）
@@ -11,12 +11,16 @@
      - B 站视频搜索（播放量 / 时长 / 链接）
      - YouTube 视频搜索
      - 小红书搜索（可选渠道，已 add + 登录后自动纳入；未开启时给出提示）
+  3) 外网时事热点 · 资讯新闻（不只扒 GitHub skill）：
+     - Google News RSS 搜索（AI 视频 / AI Agent / AI 创作 / 中文 AI，近 N 天）
+     - 科技外媒头条 RSS（Techmeme / The Verge AI / TechCrunch AI / Ars Technica / Wired AI / BBC Technology / MIT Technology Review / NYT Technology）
 
 输出：每日调研/<YYYY-MM-DD>_候选.md（或 --out 指定路径）
-用法：python fetch_trends.py [--days 7] [--new-days 21] [--no-agent-reach] [--no-xhs] [--xhs]
-                            [--ar-timeout 90] [--out path]
+用法：python fetch_trends.py [--days 7] [--new-days 21] [--no-agent-reach] [--no-xhs] [--xhs] [--no-news]
+                            [--ar-timeout 90] [--news-timeout 20] [--out path]
 """
-import argparse, datetime, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, datetime, email.utils, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +31,25 @@ UA = "Mino-AI-Daily/1.0 (research script)"
 BILI_QUERIES = ["AI 技能", "AI 工具", "AI 热点", "AI 教程", "AI 自媒体"]
 YT_QUERIES = ["AI skills tutorial", "AI agent tools", "AI news this week", "AI explained"]
 XHS_QUERIES = ["AI 工具", "AI 热点", "AI 技能"]
+
+# 外网时事热点 · 资讯新闻：Google News RSS 搜索（(显示名, 查询词, hl, gl, ceid)）
+NEWS_GNEWS = [
+    ("AI 视频 / 影视制作", "AI video generator OR AI filmmaking", "en-US", "US", "US:en"),
+    ("AI Agent", "AI agent", "en-US", "US", "US:en"),
+    ("AI 与创作者 / 内容行业", "AI creators content economy", "en-US", "US", "US:en"),
+    ("人工智能 / AI 视频（中文）", "人工智能 AI 视频", "zh-CN", "CN", "CN:zh-Hans"),
+]
+# 外网科技媒体头条 RSS（(显示名, 链接)）
+NEWS_FEEDS = [
+    ("Techmeme", "https://www.techmeme.com/feed.xml"),
+    ("The Verge · AI", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"),
+    ("TechCrunch · AI", "https://techcrunch.com/category/artificial-intelligence/feed/"),
+    ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/technology-lab"),
+    ("Wired · AI", "https://www.wired.com/feed/tag/ai/latest/rss"),
+    ("BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml"),
+    ("MIT Technology Review", "https://www.technologyreview.com/feed/"),
+    ("NYT Technology", "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml"),
+]
 
 
 # ---------------------------------------------------------------- Agent Reach
@@ -189,6 +212,129 @@ def gh_search(q, sort="stars", per_page=10):
     return get_json(url).get("items", [])
 
 
+# ---------------------------------------------------------------- 外网时事热点 · 资讯新闻
+def http_get(url, timeout=20):
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (compatible; Mino-AI-Daily/1.0)",
+        "Accept": "application/rss+xml, application/xml, text/xml, */*",
+    })
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def parse_ts(s):
+    """解析 RSS pubDate（RFC 822）或 Atom updated（ISO 8601），返回 unix 时间戳；失败返回 None。"""
+    if not s:
+        return None
+    s = str(s).strip()
+    try:
+        dt = email.utils.parsedate_to_datetime(s)
+    except Exception:
+        try:
+            dt = datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+        except Exception:
+            return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=datetime.timezone.utc)
+    return dt.timestamp()
+
+
+def parse_feed(xml_bytes):
+    """兼容 RSS 2.0 / Atom，返回 [{title, link, source, ts}]。"""
+    root = ET.fromstring(xml_bytes)
+    items = []
+    for it in root.findall(".//item"):
+        items.append({
+            "title": it.findtext("title") or "",
+            "link": it.findtext("link") or "",
+            "source": it.findtext("source") or "",
+            "ts": parse_ts(it.findtext("pubDate")),
+        })
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    for en in root.findall(".//a:entry", ns):
+        ln = en.find("a:link", ns)
+        items.append({
+            "title": en.findtext("a:title", namespaces=ns) or "",
+            "link": (ln.get("href") if ln is not None else "") or "",
+            "source": "",
+            "ts": parse_ts(en.findtext("a:published", namespaces=ns) or en.findtext("a:updated", namespaces=ns)),
+        })
+    return items
+
+
+def fmt_news_time(ts):
+    if not ts:
+        return "-"
+    return datetime.datetime.fromtimestamp(ts).strftime("%m-%d %H:%M")
+
+
+def collect_news(out, days=7, timeout=20, limit=10):
+    """第三源：外网时事热点资讯新闻（Google News 搜索 + 科技外媒 RSS）。"""
+    cutoff = time.time() - days * 86400
+    out += ["# 三、外网时事热点 · 资讯新闻（不只扒 GitHub skill）", "",
+            f"> 抓取时刻：{datetime.datetime.now().strftime('%Y-%m-%d %H:%M')}；只看近 {days} 天。"
+            "Google News RSS 搜索（AI 视频 / AI Agent / AI 创作 / 中文 AI）+ 科技外媒头条 RSS。"
+            "标题为原媒体标题、链接为原文链接，事实与数字以原文为准 `[需核验]`。", ""]
+    seen = set()
+
+    out += [f"## Google News · 热点搜索（近 {days} 天）", ""]
+    any_ok = False
+    for label, q, hl, gl, ceid in NEWS_GNEWS:
+        url = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
+            {"q": f"{q} when:{days}d", "hl": hl, "gl": gl, "ceid": ceid})
+        out += [f"### {label}", "", "| 时间 | 标题 | 来源 | 链接 |", "|---|---|---|---|"]
+        try:
+            items = parse_feed(http_get(url, timeout))
+        except Exception as e:
+            out += [f"| （抓取失败：{str(e)[:60]}） | | | |", ""]
+            continue
+        n = 0
+        for it in sorted(items, key=lambda x: -(x["ts"] or 0)):
+            if it["ts"] and it["ts"] < cutoff:
+                continue
+            if not it["title"] or it["title"] in seen:
+                continue
+            seen.add(it["title"])
+            src = it["source"] or (it["title"].rsplit(" - ", 1)[-1] if " - " in it["title"] else "")
+            out.append(f"| {fmt_news_time(it['ts'])} | {esc(it['title'])} | {esc(src)} | {it['link']} |")
+            n += 1
+            if n >= limit:
+                break
+        if n == 0:
+            out.append("| （近 %d 天无结果） | | | |" % days)
+        else:
+            any_ok = True
+        out.append("")
+
+    out += [f"## 科技外媒头条 RSS（近 {days} 天）", "", "| 时间 | 标题 | 来源 | 链接 |", "|---|---|---|---|"]
+    for name, url in NEWS_FEEDS:
+        try:
+            items = parse_feed(http_get(url, timeout))
+        except Exception as e:
+            out.append(f"| {fmt_news_time(None)} | （{name} 抓取失败：{str(e)[:50]}） | {name} | |")
+            continue
+        n = 0
+        for it in items:
+            if it["ts"] and it["ts"] < cutoff:
+                continue
+            title = it["title"].strip()
+            if not title or title in seen:
+                continue
+            seen.add(title)
+            out.append(f"| {fmt_news_time(it['ts'])} | {esc(title)} | {name} | {it['link']} |")
+            n += 1
+            if n >= 8:
+                break
+        if n == 0:
+            out.append(f"| - | （近 {days} 天无新条目） | {name} | |")
+    out += ["", "## 外网热点怎么用", "",
+            "- 先用这一节扫一遍外网时事热点（AI 视频 / Agent / 创作者 / 平台动态），再和 GitHub、B 站、YouTube 候选一起比；**不要只看 GitHub skill 仓库**；",
+            "- 热点类选题：至少找到 1 篇公开报道 / 官方公告 / 原文页面，写进脚本 `ref`，事实与数字以原文为准，成片里引用的数字标 `[需核验]`；",
+            "- 工具 / 技能类选题：回到 GitHub 区核对 Stars / License / 语言 / 最近推送；",
+            "- 外媒标题只作线索，不直接照抄进文案；观点表达用 Mino 的口吻重写，合规要求见 `00_账号与偏好.md`。", ""]
+    return any_ok
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=7)
@@ -197,6 +343,8 @@ def main():
     ap.add_argument("--no-xhs", action="store_true", help="本次不查小红书")
     ap.add_argument("--no-agent-reach", action="store_true", help="跳过 Agent Reach，只跑原有 GitHub / HN 抓取")
     ap.add_argument("--ar-timeout", type=int, default=90, help="单次 Agent Reach 调用超时秒数")
+    ap.add_argument("--no-news", action="store_true", help="跳过外网时事热点资讯新闻（Google News + 外媒 RSS）")
+    ap.add_argument("--news-timeout", type=int, default=20, help="单条新闻源抓取超时秒数")
     ap.add_argument("--out", type=Path, default=None)
     a = ap.parse_args()
     today = datetime.date.today()
@@ -208,7 +356,7 @@ def main():
     try_xhs = (not a.no_xhs) and (a.xhs or xhs_installed)
 
     out = [f"# 每日选题候选 · {today.isoformat()}", "",
-           f"> 时间窗：近 {a.days} 天（since {since}）；**原有每日抓取（GitHub + Hacker News）完整保留**，Agent Reach（B站 / YouTube / 小红书）只是新增扩面，不替代原有渠道。",
+           f"> 时间窗：近 {a.days} 天（since {since}）；**三类来源并行、互不替代**：原有每日抓取（GitHub + Hacker News）、Agent Reach 扩面（B站 / YouTube / 小红书）、外网时事热点资讯新闻（Google News + 科技外媒 RSS）。",
            "> 选题范围：不限于 AI 技能分享——AI 技能 / 工具、热点事件、爆款玩法、自媒体选题都可以做。数字为抓取时刻接口返回，`[需平台核验]`。", ""]
 
     # ---------- 一、原有每日抓取（保留） ----------
@@ -281,8 +429,12 @@ def main():
                 "- 视频里提到的技能/工具有 GitHub 仓库的，转到上面 GitHub 区核对 Stars、License、最近推送时间；",
                 "- 视频标题与播放量只是选题线索，不写进成片文案，除非明确标 `[需平台核验]`。", ""]
 
+    # ---------- 三、外网时事热点 · 资讯新闻 ----------
+    if not a.no_news:
+        collect_news(out, a.days, a.news_timeout)
+
     out += ["## 选题建议怎么写", "",
-            "- 不限于技能分享：AI 技能 / 工具、热点事件、爆款玩法、行业变化、自媒体选题都可以做；",
+            "- 不限于技能分享：AI 技能 / 工具、热点事件、爆款玩法、行业变化、自媒体选题都可以做；**不要只扒 GitHub skill 仓库**，先看「三、外网时事热点」再定题；",
             "- 三条标准：① 有 GitHub 仓库，或有可核实的公开来源 / 原视频 / 页面；② 对自媒体、内容创作、AI 使用有直接场景；③ 近一周有真实热度；",
             "- 选技能 / 工具：到仓库页核实 Stars / License / 语言 / 最近推送 / 安装方式；",
             "- 选非技能热点：按标准五段逻辑改写（钩子 → 拆解 → 案例 → 落地 / 实操 → CTA），画面字段换口径：`hook.kicker`（如「全网热议 · 」）、`install.head`（如「WorkBuddy · 行动指令」）、`cta.head`，详见 `08_每日流水线/每日任务说明.md`；",
