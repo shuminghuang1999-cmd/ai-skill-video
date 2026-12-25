@@ -39,3 +39,6 @@ node_modules/
 06_封面/*.prev.png
 04_画面/pips/
 08_每日流水线/_pip_preview/
+
+# 本机 TTS 解释器路径（个人配置，不入库）
+08_每日流水线/.python_path

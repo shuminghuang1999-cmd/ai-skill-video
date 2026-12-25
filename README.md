@@ -46,7 +46,7 @@ cp 06_封面/cover.example.json 06_封面/cover.json
 - **中文字体**：仅 Pillow 降级封面需要（`COVER_FONT` 指定任意中文粗体 .otf/.ttc）
 - **Agent Reach（可选，用于调研扩面）**：`uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip && agent-reach setup`；小红书另需 `agent-reach add xiaohongshu` + `agent-reach login xiaohongshu`
 - **Codex CLI（封面默认后端）**：装 Codex 桌面版并登录，或设置 `CODEX_BIN`；没有也能跑（自动降级 Pillow 并注明）
-- **Qwen3-TTS 模型**：`Qwen/Qwen3-TTS-12Hz-0.6B-Base`（约 2.4G），用环境变量 `QWEN_TTS_MODEL_PATH` 指定本地目录或模型 id
+- **Qwen3-TTS 模型**：`Qwen/Qwen3-TTS-12Hz-0.6B-Base`（约 2.4G），用环境变量 `QWEN_TTS_MODEL_PATH` 指定本地目录或模型 id；跑 TTS 的 Python 用环境变量 `MINO_PY` 指定，或写到 `08_每日流水线/.python_path`（一行路径，已 gitignore）
 
 ## 你需要提供的三样个人素材（仓库里没有）
 

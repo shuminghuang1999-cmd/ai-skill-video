@@ -43,9 +43,21 @@ def skill_stamp():
             pass
     return " ".join(parts) or "未知"
 
-# 解释器优先级：环境变量 MINO_PY / VOICE_PYTHON → 当前解释器
-PY = os.environ.get("MINO_PY") or os.environ.get("VOICE_PYTHON") or sys.executable
 PIPE = ROOT / "08_每日流水线"
+
+
+def _local_py():
+    """可选：本机 TTS 解释器路径写进 08_每日流水线/.python_path（一行路径，已 gitignore，不入库）。"""
+    p = PIPE / ".python_path"
+    try:
+        s = p.read_text(encoding="utf-8").strip().splitlines()[0].strip().strip('"')
+        return s if s and Path(s).exists() else ""
+    except Exception:
+        return ""
+
+
+# 解释器优先级：环境变量 MINO_PY / VOICE_PYTHON → 本机 08_每日流水线/.python_path → 当前解释器
+PY = os.environ.get("MINO_PY") or os.environ.get("VOICE_PYTHON") or _local_py() or sys.executable
 
 
 def run(step, cmd, log, cwd=ROOT, timeout=3600):
